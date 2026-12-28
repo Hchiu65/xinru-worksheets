@@ -322,6 +322,7 @@ body { font-family:"標楷體","DFKai-SB",serif; background:#f0f4ff; color:#333;
 <!-- Unit Tab Bar -->
 <div class="tab-bar-wrap">
   <div class="tab-bar" id="unit-tabs">
+    <button class="tab-btn" data-u="100" onclick="switchUnit(100)">📚 總複習</button>
     <button class="tab-btn" data-u="1" onclick="switchUnit(1)">第一單元</button>
     <button class="tab-btn" data-u="2" onclick="switchUnit(2)">第二單元</button>
     <button class="tab-btn" data-u="3" onclick="switchUnit(3)">第三單元</button>
@@ -339,6 +340,46 @@ body { font-family:"標楷體","DFKai-SB",serif; background:#f0f4ff; color:#333;
 
 <!-- All unit cards (filtered by tab) -->
 <div class="unit-list" id="unit-card-list">
+
+  <!-- 總複習 -->
+  <a class="unit-card" href="review.html#today" data-unit="100">
+    <div class="card-left">
+      <div class="unit-emoji ue-purple">📅</div>
+      <div class="unit-title">今日 15 題</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">最近兩週的錯題優先，答對 3 次就過關</div>
+        <div class="unit-tags"><span class="tag tg-purple">每日複習</span><span class="tag tg-gold">⭐ 得星星</span></div>
+      </div>
+    </div>
+  </a>
+
+  <a class="unit-card" href="review.html#listen" data-unit="100">
+    <div class="card-left">
+      <div class="unit-emoji ue-purple">🎧</div>
+      <div class="unit-title">耳朵聽</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">4 段音檔，可以下載，鎖定螢幕也能聽</div>
+        <div class="unit-tags"><span class="tag tg-purple">聽力</span></div>
+      </div>
+    </div>
+  </a>
+
+  <a class="unit-card" href="review.html#hot" data-unit="100">
+    <div class="card-left">
+      <div class="unit-emoji ue-purple">🔥</div>
+      <div class="unit-title">最常錯</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">還沒過關的前 30 題，點一下看答案</div>
+        <div class="unit-tags"><span class="tag tg-purple">考前快看</span></div>
+      </div>
+    </div>
+  </a>
 
   <!-- 第一單元 -->
   <a class="unit-card" href="unit1-ziyin.html" data-gid="u1ziyin" data-unit="1">
@@ -1804,7 +1845,7 @@ function updateCardStats() {
 }
 
 /* ── Unit Tab Filter ── */
-const UNIT_NAMES = {1:'第一單元',2:'第二單元',3:'第三單元',4:'第四單元',5:'第五單元',6:'第六單元',7:'第七單元',8:'第八單元',0:'有得3C',99:'🔢 數學練習'};
+const UNIT_NAMES = {1:'第一單元',2:'第二單元',3:'第三單元',4:'第四單元',5:'第五單元',6:'第六單元',7:'第七單元',8:'第八單元',0:'有得3C',99:'🔢 數學練習',100:'📚 總複習'};
 
 function switchUnit(n) {
   const cards = document.querySelectorAll('#unit-card-list .unit-card[data-unit]');
@@ -1818,7 +1859,7 @@ function switchUnit(n) {
     b.classList.toggle('active', parseInt(b.dataset.u) === n);
   });
   const label = UNIT_NAMES[n] || `第 ${n} 單元`;
-  document.getElementById('unit-sec-label').textContent = `${label}　${count} 款遊戲`;
+  document.getElementById('unit-sec-label').textContent = n === 100 ? label : `${label}　${count} 款遊戲`;
   localStorage.setItem('xr_last_unit', n);
 }
 
@@ -1828,7 +1869,7 @@ function toggleHistory() {
   const sec=document.getElementById('history-section'),tog=document.getElementById('hist-toggle');
   if (!histShown){sec.style.display='none';tog.textContent='▾ 查看遊玩紀錄';return;}
   tog.textContent='▴ 收起紀錄';
-  const unit_lbl={unit6:'📝 填空',unit6m:'🎮 連連看','unit7-ziyin':'🔊 字音','unit7-bianzi':'🔍 找錯字'};
+  const unit_lbl={review:'📚 總複習',unit6:'📝 填空',unit6m:'🎮 連連看','unit7-ziyin':'🔊 字音','unit7-bianzi':'🔍 找錯字'};
   sec.innerHTML=getRecords().length
     ?getRecords().slice(0,10).map(r=>`<div class="hist-item"><div>${r.date} ${unit_lbl[r.unit]||r.unit}</div><div class="hi-right">+${r.stars||0} ⭐</div></div>`).join('')
     :'<p style="text-align:center;color:#bbb;padding:12px">還沒有紀錄！</p>';

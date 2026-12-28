@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>總複習</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"標楷體","DFKai-SB","BiauKai","Kaiti TC",serif;background:#eef6f5;color:#263b3a;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+header{background:#1f6f6b;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-size:24px;line-height:44px;width:44px;text-align:center}
+header h1{font-size:21px;letter-spacing:2px;flex:1}
+.pill{background:rgba(255,255,255,.18);border-radius:20px;padding:6px 13px;font-size:17px;font-weight:bold;white-space:nowrap}
+.rep{background:none;border:1.5px solid rgba(255,255,255,.5);border-radius:16px;color:#fff;font-size:15px;padding:9px 12px}
+nav{display:flex;background:#fff;border-bottom:1px solid #cfe2e0;position:sticky;top:0;z-index:5}
+nav button{flex:1;border:0;background:none;padding:15px 4px;font-size:18px;color:#5d7674;border-bottom:4px solid transparent}
+nav button.on{color:#1f6f6b;font-weight:bold;border-color:#1f6f6b}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+.bar{height:8px;background:#d3e6e4;border-radius:4px;overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:#2f9e8f;transition:width .3s}
+.row{display:flex;justify-content:space-between;font-size:16px;color:#5d7674}
+.card{background:#fff;border-radius:18px;padding:24px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(31,111,107,.1)}
+.ask{font-size:17px;color:#5d7674;text-align:center;margin-bottom:12px}
+.q{font-size:38px;text-align:center;letter-spacing:4px;line-height:1.6}
+.q.long{font-size:22px;text-align:left;letter-spacing:0;line-height:1.75}
+.q b{background:#ffdf8e;border-radius:8px;padding:2px 8px;margin:0 3px}
+.q.bad b{background:#ffd3cc}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{background:#fff;border:2px solid #c5dcda;border-radius:14px;padding:20px 10px;font-size:30px;color:#263b3a;line-height:1.35}
+.opts.one .opt{font-size:20px;text-align:left;padding:16px}
+.opt.ok{background:#dff5e6;border-color:#2e9e5b}.opt.no{background:#fde6e2;border-color:#d9604c}
+.opt:disabled{color:#263b3a;opacity:1}
+.exp{border-left:6px solid #2e9e5b;font-size:19px;line-height:1.8}.exp.no{border-color:#d9604c}
+.exp h3{font-size:22px;margin-bottom:4px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:#1f6f6b;color:#fff;font-size:21px;font-weight:bold;padding:16px;margin-top:12px;text-align:center;text-decoration:none}
+.btn.alt{background:#dcecea;color:#1f6f6b}
+.snd{border:0;background:#dcecea;color:#1f6f6b;border-radius:12px;font-size:17px;padding:11px 16px;min-height:44px}
+.done{text-align:center}.done .big{font-size:44px;font-weight:bold;color:#1f6f6b;margin:8px 0}
+.trk h3{font-size:21px;margin-bottom:4px}.trk p{font-size:16px;color:#5d7674;margin-bottom:12px}
+.trk audio{width:100%;margin-bottom:10px}.trk .dl{color:#1f6f6b;font-size:17px;display:inline-block;padding:10px 0}
+.trk details{font-size:17px;line-height:2}.trk summary{color:#1f6f6b;padding:8px 0;cursor:pointer}
+.speed{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;font-size:16px;color:#5d7674}
+.speed button{border:2px solid #c5dcda;background:#fff;border-radius:12px;padding:10px 16px;font-size:16px;color:#263b3a}
+.speed button.on{border-color:#1f6f6b;background:#dcecea;font-weight:bold}
+.hot{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer}
+.hot .no{font-size:16px;color:#8aa09e;width:26px;flex-shrink:0}
+.hot .tx{flex:1;min-width:0;font-size:24px;line-height:1.5}.hot .tx.long{font-size:18px}
+.hot .tx b{background:#ffdf8e;border-radius:6px;padding:0 5px}
+.hot small{display:block;font-size:16px;color:#5d7674;line-height:1.7}
+.hot .an{color:#1c7a45;font-weight:bold}
+.hot .tag{font-size:14px;color:#a4493a;white-space:nowrap}
+.note{font-size:16px;color:#5d7674;line-height:1.8;margin-bottom:14px}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;align-items:center;justify-content:center;padding:16px}
+#ov.show{display:flex}#ov .card{width:100%;max-width:420px;margin:0}
+#ov label{display:block;font-size:17px;line-height:2.2}#ov textarea{width:100%;height:64px;font:inherit;font-size:16px;padding:8px;border:1.5px solid #c5dcda;border-radius:10px;margin-top:6px}
+#rq{background:#eef6f5;border-radius:10px;padding:10px;margin:8px 0;font-size:16px;line-height:1.6}
+@media(min-width:1000px){.q{font-size:52px}.q.long{font-size:27px}.opt{font-size:40px;padding:28px 10px}.opts.one .opt{font-size:24px}.exp{font-size:23px}.exp h3{font-size:28px}header h1{font-size:26px}nav button{font-size:22px}}
+</style>
+</head>
+<body>
+<header><a href="index.html" aria-label="回主頁">🏠</a><h1>總複習</h1><span class="pill">⭐ <span id="stars">0</span></span><button class="rep" onclick="openRep()">⚠️ 回報</button></header>
+<nav><button data-m="today">今日 15 題</button><button data-m="listen">耳朵聽</button><button data-m="hot">最常錯</button></nav>
+<main id="app"></main>
+<div id="ov"><div class="card"><h3>回報題目錯誤</h3><div id="rq"></div>
+<div id="cats"><label><input type="checkbox" value="讀音／注音錯誤"> 讀音／注音錯誤</label><label><input type="checkbox" value="文字／錯字"> 文字／錯字</label><label><input type="checkbox" value="答案標示錯誤"> 答案標示錯誤</label><label><input type="checkbox" value="解釋說明錯誤"> 解釋說明錯誤</label><label><input type="checkbox" value="其他"> 其他</label></div>
+<textarea id="rn" placeholder="說明錯誤（可不填）"></textarea>
+<button class="btn" id="rs" onclick="sendRep()">確認回報</button><button class="btn alt" onclick="closeRep()">取消</button></div></div>
+<script src="review-data.js"></script>
+<script>
+const GAME_ID='review',GAME_SOURCE='總複習',FB_URL='https://xinru-class-default-rtdb.firebaseio.com',SIZE=15;
+const $=id=>document.getElementById(id),app=$('app');
+const BY=Object.fromEntries(REVIEW.map(x=>[x.id,x]));
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const KEY='xr_review_'+(localStorage.getItem('xr_name')||'guest');   // 每個帳號分開記
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const S=Object.assign({items:{},set:null},LS(KEY,{}));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const st=id=>S.items[id]||{lv:0,due:'',w:0,last:''};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const stars=()=>parseInt(localStorage.getItem('xr_stars')||'0');
+const mark=x=>x.t==='念'?esc(x.q):esc(x.q).replace(/「(.*?)」/,'<b>$1</b>');
+const passed=()=>REVIEW.filter(x=>st(x.id).lv>=3).length;
+const player=new Audio();
+let voice=localStorage.getItem('xr_review_voice');if(!VOICES.some(v=>v.id===voice))voice=VOICES[0].id;
+const dir=()=>'audio/review/'+voice+'/';
+function play(id){player.src=dir()+'w/'+BY[id].clip+'.mp3';player.play().catch(()=>{})}
+
+// ── 選題：先出到期的舊題，再補新題（最近兩週優先，其次錯越多次越前面）──
+function build(){
+  const t=day(),old=REVIEW.filter(x=>S.items[x.id]&&st(x.id).lv<3&&st(x.id).due<=t).sort((a,b)=>st(b.id).w-st(a.id).w);
+  const fresh=shuffle(REVIEW.filter(x=>!S.items[x.id])).sort((a,b)=>(b.recent*10+b.n*3)-(a.recent*10+a.n*3));
+  const cap={音:7,形:4,改:4,念:3},cnt={音:0,形:0,改:0,念:0},pick=old.slice(0,SIZE);
+  pick.forEach(x=>cnt[x.t]++);
+  for(const x of fresh){if(pick.length>=SIZE)break;if(cnt[x.t]<cap[x.t]){pick.push(x);cnt[x.t]++}}
+  for(const x of fresh){if(pick.length>=SIZE)break;if(!pick.includes(x))pick.push(x)}
+  S.set={date:t,q:shuffle(pick).map(x=>x.id),pos:0,right:0,total:pick.length,redo:[],earned:0,done:false};save();
+}
+let cur=null;
+function today(){
+  if(!S.set||(S.set.date!==day()))build();
+  S.set.q=S.set.q.filter(id=>BY[id]);
+  if(!S.set.q.length)return empty();
+  S.set.pos>=S.set.q.length?finish():ask();
+}
+function empty(){cur=null;const next=REVIEW.map(x=>st(x.id)).filter(s=>s.lv<3&&s.due).map(s=>s.due).sort()[0];
+  app.innerHTML=`<div class="card done"><div class="big">今天沒有要複習的題目</div><p class="note">${next?'下一批在 '+next+' 出現。':'全部過關了！'}可以先用耳朵聽。</p><button class="btn" onclick="go('listen')">去聽音檔</button></div>`}
+const ASK={音:'標色的字，注音是？',形:'這個注音，國字是？',改:'標色的字寫錯了，正確的是？',念:''};
+function ask(){
+  const s=S.set,x=cur=BY[s.q[s.pos]],redo=s.pos>=s.total,o=shuffle([x.a,...x.o]);
+  app.innerHTML=`<div class="row"><span>${redo?'再練一次剛才答錯的題目':`第 ${s.pos+1} 題，共 ${s.total} 題`}</span><span>已過關 ${passed()} / ${REVIEW.length}</span></div>
+  <div class="bar"><i style="width:${s.pos/s.q.length*100}%"></i></div>
+  <div class="card">${ASK[x.t]?`<div class="ask">${ASK[x.t]}</div>`:''}<div class="q ${x.t==='念'?'long':''} ${x.t==='改'?'bad':''}">${mark(x)}</div></div>
+  <div class="opts ${x.t==='念'?'one':''}">${o.map(v=>`<button class="opt">${esc(v)}</button>`).join('')}</div><div id="ex"></div>`;
+  [...app.querySelectorAll('.opt')].forEach((b,i)=>b.onclick=()=>answer(o[i],b,o));
+  scrollTo(0,0);
+}
+function answer(v,btn,o){
+  const s=S.set,x=cur,ok=v===x.a,redo=s.pos>=s.total,bs=[...app.querySelectorAll('.opt')];
+  bs.forEach((b,i)=>{b.disabled=true;if(o[i]===x.a)b.classList.add('ok')});if(!ok)btn.classList.add('no');
+  if(!redo){const r={...st(x.id)};
+    if(ok){r.lv++;r.due=day(r.lv===1?3:7);s.right++;s.earned+=2;localStorage.setItem('xr_stars',stars()+2);$('stars').textContent=stars()}
+    else{r.lv=0;r.w++;r.due=day(1)}
+    r.last=day();S.items[x.id]=r}
+  if(!ok&&!s.q.slice(s.pos+1).includes(x.id))s.q.push(x.id);   // 答錯：最後再練，直到答對
+  s.pos++;save();
+  $('ex').innerHTML=`<div class="card exp ${ok?'':'no'}" style="margin-top:16px"><h3>${ok?'答對了':'正確答案：'+esc(x.a)}</h3>${x.t!=='念'?`<div><b>${esc(x.word)}</b>${x.t==='音'?'　'+x.a:''}</div>`:''}<div>${esc(x.m)}</div>${x.h?`<div>寫法：${esc(x.h)}</div>`:''}${x.t!=='念'?`<button class="snd" style="margin-top:10px" onclick="play(cur.id)">🔊 再聽一次</button>`:''}</div>
+  <button class="btn" onclick="today()">${s.pos>=s.q.length?'看結果':'下一題'}</button>`;
+  if(x.t!=='念')play(x.id);
+  $('ex').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function finish(){
+  cur=null;const s=S.set;
+  if(!s.done){s.done=true;save();
+    const rec=LS('xr_records',[]);rec.push({unit:'review',acc:Math.round(s.right/s.total*100),stars:s.earned,date:new Date().toLocaleDateString('zh-TW')});
+    localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push()}
+  app.innerHTML=`<div class="card done"><div class="note">今天的 ${s.total} 題完成了</div><div class="big">答對 ${s.right} / ${s.total}</div><p class="note">得到 ${s.earned} 顆星星　已過關 ${passed()} / ${REVIEW.length} 題<br>答錯的明天會再出現；同一題在不同天答對 3 次就過關。</p>
+  <button class="btn" onclick="go('listen')">用耳朵再聽一次</button><button class="btn alt" onclick="build();today()">再練 15 題</button><a class="btn alt" href="index.html">回主頁</a></div>`;
+}
+async function push(){
+  const n=localStorage.getItem('xr_name');if(!n||localStorage.getItem('xr_bday')==='guest')return;
+  try{await fetch(`${FB_URL}/accounts/${encodeURIComponent(n)}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:stars(),records:LS('xr_records',[]),mistakes:LS('xr_mistakes',{}),cooldowns:LS('xr_cooldowns',{}),updated:Date.now()})})}catch(e){}
+}
+// ── 耳朵聽 ──
+let rate=1;
+function listen(){
+  cur=null;app.innerHTML=(VOICES.length<2?'':`<div class="speed">聲音 ${VOICES.map(v=>`<button data-v="${v.id}" class="${v.id===voice?'on':''}">${v.name}（${v.kind}）</button>`).join('')}</div>`)+`<p class="note">播放後可以鎖定螢幕繼續聽，播完會自動接下一段。出門前先按「下載」，沒有網路也能聽。</p>
+  <div class="speed" id="spd">速度 ${[0.8,1,1.2].map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r===1?'正常':r===0.8?'慢':'快'}</button>`).join('')}</div>`+
+  TRACKS.map((t,i)=>{const L=REVIEW.filter(t.pick);return `<div class="card trk"><h3>${i+1}. ${t.name}</h3><p>${L.length} 題　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="總複習${i+1}_${t.name}_${VOICES.find(v=>v.id===voice).name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>`${k+1}. ${x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>'}`).join('<br>')}</details></div>`}).join('');
+  const A=[...app.querySelectorAll('audio')];
+  A.forEach((a,i)=>{a.onplay=()=>{player.pause();A.forEach(b=>b!==a&&b.pause());a.playbackRate=rate;if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:TRACKS[i].name,artist:'總複習'})};
+    a.onended=()=>A[i+1]&&A[i+1].play()});
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{voice=b.dataset.v;localStorage.setItem('xr_review_voice',voice);listen();play(REVIEW[1].id)});   // 換聲音時念一個詞試聽
+  app.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;app.querySelectorAll('#spd button').forEach(c=>c.classList.toggle('on',c===b));A.forEach(a=>a.playbackRate=rate)});
+}
+// ── 最常錯 ──
+function hot(){
+  cur=null;const L=REVIEW.filter(x=>st(x.id).lv<3).sort((a,b)=>(st(b.id).w*2+b.n)-(st(a.id).w*2+a.n)||b.recent-a.recent).slice(0,30);
+  app.innerHTML=`<p class="note">還沒過關的題目裡，最常錯的 ${L.length} 題。先自己想，再點一下看答案。</p>`+L.map((x,i)=>`<div class="card hot" data-i="${i}"><span class="no">${i+1}</span><div class="tx ${x.t==='念'?'long':''}">${mark(x)}<div class="a"></div></div><span class="tag">${st(x.id).w?`你錯 ${st(x.id).w} 次`:x.n>1?"常錯":""}</span></div>`).join('');
+  app.querySelectorAll('.hot').forEach(c=>c.onclick=()=>{const x=L[c.dataset.i],a=c.querySelector('.a');if(a.innerHTML){a.innerHTML='';return}
+    a.innerHTML=`<small><span class="an">${esc(x.a)}</span>　${esc(x.m)}${x.h?'<br>寫法：'+esc(x.h):''}</small>`;if(x.t!=='念')play(x.id)});
+}
+const M={today,listen,hot};
+function go(m){if(!M[m])m='today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));M[m]();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+// ── 回報 ──
+function openRep(){$('rq').textContent=cur?cur.q+' → '+cur.a:'（請在下面說明是哪一題）';$('rn').value='';document.querySelectorAll('#cats input').forEach(c=>c.checked=false);$('rs').textContent='確認回報';$('ov').classList.add('show')}
+function closeRep(){$('ov').classList.remove('show')}
+async function sendRep(){const d={game:GAME_ID,source:GAME_SOURCE,qText:$('rq').textContent,categories:[...document.querySelectorAll('#cats input:checked')].map(c=>c.value),note:$('rn').value.trim(),player:localStorage.getItem('xr_name')||'匿名',date:new Date().toLocaleDateString('zh-TW'),ts:Date.now(),resolved:false};
+  try{const r=await fetch(`${FB_URL}/error_reports.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;closeRep()}catch(e){$('rs').textContent='沒有送出，請再按一次'}}
+$('stars').textContent=stars();go(location.hash.slice(1)||'today');
+</script>
+</body>
+</html>
