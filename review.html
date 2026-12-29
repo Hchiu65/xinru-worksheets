@@ -77,7 +77,7 @@ h2{font-size:21px;margin:22px 0 10px}
 </head>
 <body>
 <header><a href="index.html" aria-label="回主頁">🏠</a><h1>總複習</h1><span class="pill">⭐ <span id="stars">0</span></span><button class="rep" onclick="openRep()">⚠️ 回報</button></header>
-<nav><button data-m="today">每日 15 題</button><button data-m="listen">耳朵聽</button><button data-m="poem">詩詞年齡</button><button data-m="hot">最常錯</button><button data-m="more">有空加練</button></nav>
+<nav><button data-m="today">每日 15 題</button><button data-m="listen">耳朵聽</button><button data-m="poem">主題</button><button data-m="hot">最常錯</button><button data-m="more">有空加練</button></nav>
 <main id="app"></main>
 <div id="ov"><div class="card"><h3>回報題目錯誤</h3><div id="rq"></div>
 <div id="cats"><label><input type="checkbox" value="讀音／注音錯誤"> 讀音／注音錯誤</label><label><input type="checkbox" value="文字／錯字"> 文字／錯字</label><label><input type="checkbox" value="答案標示錯誤"> 答案標示錯誤</label><label><input type="checkbox" value="解釋說明錯誤"> 解釋說明錯誤</label><label><input type="checkbox" value="其他"> 其他</label></div>
@@ -86,6 +86,7 @@ h2{font-size:21px;margin:22px 0 10px}
 <script src="review-data.js"></script>
 <script src="poem-data.js"></script>
 <script src="age-data.js"></script>
+<script src="borrow-data.js"></script>
 <script>
 const GAME_ID='review',GAME_SOURCE='總複習',FB_URL='https://xinru-class-default-rtdb.firebaseio.com',SIZE=15;
 const $=id=>document.getElementById(id),app=$('app');
@@ -261,7 +262,7 @@ let rate=1;
 function listen(){
   cur=null;app.innerHTML=(VOICES.length<2?'':`<div class="speed">聲音 ${VOICES.map(v=>`<button data-v="${v.id}" class="${v.id===voice?'on':''}">${v.name}（${v.kind}）</button>`).join('')}</div>`)+`<p class="note">播放後可以鎖定螢幕繼續聽。先按「下載」，沒有網路也能聽。睡前那段播完就停，不會接下一段。</p>
   <div class="speed" id="spd">速度 ${[0.8,1,1.2].map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r===1?'正常':r===0.8?'慢':'快'}</button>`).join('')}</div>`+
-  PTRACKS.map((t,i)=>{const L=t.lines||POEMS.filter(t.pick),sl=!t.lines&&L[0].full,T=t.t==='age'?'年齡代稱':'詩詞';return `${i&&PTRACKS[i-1].t===t.t?'':`<h2>${T}：早上、洗澡、睡前</h2>`}<div class="card trk"><h3>${t.name}</h3><p>${L.length} ${t.lines?'個代稱':sl?'首':'題'}　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="${T}_${t.name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>t.lines?`${k+1}. ${esc(x)}`:`${k+1}. ${esc(sl?x.title+'（'+x.by+'）　'+x.full:x.text)}　<b>${full(x.a)}</b>`).join('<br>')}</details></div>`}).join('')+'<h2>字音、國字與常識</h2>'+
+  PTRACKS.map((t,i)=>{const L=t.lines||POEMS.filter(t.pick),sl=!t.lines&&L[0].full,T=TN(t.t);return `${i&&PTRACKS[i-1].t===t.t?'':`<h2>${T}：早上、洗澡、睡前</h2>`}<div class="card trk"><h3>${t.name}</h3><p>${L.length} ${t.lines?'個':sl?'首':'題'}　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="${T}_${t.name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>t.lines?`${k+1}. ${esc(x)}`:`${k+1}. ${esc(sl?x.title+'（'+x.by+'）　'+x.full:x.text)}　<b>${full(x.a)}</b>`).join('<br>')}</details></div>`}).join('')+'<h2>字音、國字與常識</h2>'+
   TRACKS.map((t,i)=>{const L=REVIEW.filter(t.pick);return `<div class="card trk"><h3>${i+1}. ${t.name}</h3><p>${L.length} 題　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="總複習${i+1}_${t.name}_${VOICES.find(v=>v.id===voice).name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>`${k+1}. ${x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>'}`).join('<br>')}</details></div>`}).join('');
   const A=[...app.querySelectorAll('audio')];
   A.forEach((a,i)=>{a.onplay=()=>{player.pause();A.forEach(b=>b!==a&&b.pause());a.playbackRate=rate;if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:[...PTRACKS,...TRACKS][i].name,artist:'總複習'})};
@@ -336,39 +337,40 @@ function weakEnd(){
 }
 // ── 詩詞：先找線索，再選答案。作答記在 log（編號「詩|…」），不影響每日 15 題 ──
 let P=null;
-POEMS.push(...AGES);PGROUPS.push(...AGROUPS);PTRACKS.push(...ATRACKS);   // 年齡代稱和詩詞共用同一套練習
+POEMS.push(...AGES);PGROUPS.push(...AGROUPS);PTRACKS.push(...ATRACKS);   // 年齡代稱、借代詞和詩詞共用同一套練習
+POEMS.push(...JIE);PGROUPS.push(...JGROUPS);PTRACKS.push(...JTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+JTRACKS.indexOf(t)+1}:t));
+const TOPICS={poem:'詩詞',age:'年齡代稱',jie:'借代詞'},TN=t=>TOPICS[t||'poem'];
 const pv=x=>x.q.split('|').map(c=>c[0]==='*'?c.slice(1).replace(/^([^，。]+)/,'<b>$1</b>'):c).join('');
-function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
-const age=()=>poem('age');
+function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
 function poem(t){cur=null;const w=LS(WK,{}),m=pStat();
-  app.innerHTML=`<div class="speed"><button class="${t?'':'on'}" onclick="go('poem')">詩詞</button><button class="${t?'on':''}" onclick="go('age')">年齡代稱</button></div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p>`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
+  app.innerHTML=`<div class="speed">${Object.keys(TOPICS).map(k=>`<button class="${k===(t||'poem')?'on':''}" onclick="go('${k}')">${TOPICS[k]}</button>`).join('')}</div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p>`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
     return `<div class="card"><h3>${g.name}</h3><p class="note" style="margin:4px 0 12px">${g.how}<br>共 ${L.length} 題，目前會 ${ok} 題${r?`，上次答對 ${r.right} / ${r.total}`:''}</p><div class="acts"><button class="btn alt" onclick="pIntro(${i})">先看一遍</button><button class="btn" onclick="pStart(${i})">開始練習</button></div></div>`}).join('')+'<button class="btn alt" onclick="go(\'listen\')">用耳朵聽：早上、洗澡、睡前</button>'}
 function pIntro(i){cur=null;const g=PGROUPS[i];
-  app.innerHTML=`<h2 style="margin-top:0">${g.name}</h2><p class="note">${g.t?'':'標色的是線索。'}點一列可以聽。</p><div class="card"><table class="tbl">${POEMS.filter(x=>x.g===g.id).sort((a,b)=>[...SEASONS,...FESTS].indexOf(a.a)-[...SEASONS,...FESTS].indexOf(b.a)).map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}${x.by?`<div class="h">${x.by}〈${x.title}〉</div>`:''}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div><button class="btn" onclick="pStart(${i})">開始練習</button><button class="btn alt" onclick="poem(${g.t?"'age'":""})">回上一頁</button>`;scrollTo(0,0)}
+  app.innerHTML=`<h2 style="margin-top:0">${g.name}</h2><p class="note">${g.t?g.id==='jie2'?'標色的是借代詞。':'':'標色的是線索。'}點一列可以聽。</p><div class="card"><table class="tbl">${POEMS.filter(x=>x.g===g.id).sort((a,b)=>[...SEASONS,...FESTS].indexOf(a.a)-[...SEASONS,...FESTS].indexOf(b.a)).map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}${x.by?`<div class="h">${x.by}〈${x.title}〉</div>`:''}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div><button class="btn" onclick="pStart(${i})">開始練習</button><button class="btn alt" onclick="go('${g.t||'poem'}')">回上一頁</button>`;scrollTo(0,0)}
 function pStart(i){const g=PGROUPS[i],m=pStat(),sc=x=>{const r=m[x.key];return (!r?6:!r.run?10:Math.min(r.w,3)-r.run*2)+Math.random()*3};
   const q=POEMS.filter(x=>x.g===g.id).map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0]).slice(0,10).map(a=>a[1]);P={i,g,q:shuffle(q),pos:0,right:0,clue:0,total:q.length};pAsk()}
 function pAsk(){
   if(P.pos>=P.q.length)return pEnd();const x=P.x=P.q[P.pos],word=!x.by;cur={q:x.text,a:x.a};
   const seg=x.q.split('|').map(c=>{const k=c[0]==='*',t=c.replace('*',''),p=t.match(/[，。]$/);return `<button data-k="${k?1:0}">${p?t.slice(0,-1):t}</button>${p?`<i>${p[0]}</i>${'<span class="br"></span>'}`:''}`}).join('');
   app.innerHTML=`<div class="row"><span>${P.pos>=P.total?'再練一次剛才答錯的題目':`第 ${P.pos+1} 題，共 ${P.total} 題`}</span><span>${P.g.name}</span></div><div class="bar"><i style="width:${P.pos/P.q.length*100}%"></i></div>
-  <div class="card"><div class="ask" id="pa">${word?'':'第一步：點出你覺得是線索的詞'}</div>${word?`<div class="q long" style="text-align:center">${x.q}</div>`:`<div class="verse">${seg}</div><div class="src">作者：${x.by}</div>`}</div><div id="po"></div><div id="ex"></div>`;
+  <div class="card"><div class="ask" id="pa">${word?'':P.g.t?'第一步：點出借代詞':'第一步：點出你覺得是線索的詞'}</div>${word?`<div class="q long" style="text-align:center">${x.q}</div>`:`<div class="verse">${seg}</div><div class="src">作者：${x.by}</div>`}</div><div id="po"></div><div id="ex"></div>`;
   if(word)pOpts();else app.querySelectorAll('.verse button').forEach(b=>b.onclick=()=>{const ok=b.dataset.k==='1';app.querySelectorAll('.verse button').forEach(c=>{c.disabled=true;if(c.dataset.k==='1')c.classList.add('key')});if(ok){if(P.pos<P.total)P.clue++}else b.classList.add('miss');
-    $('pa').textContent=(ok?'找到線索了！':'線索是黃色的詞。')+'第二步：這是哪一個'+(x.g==='fest'?'節日？':'季節？');pOpts()});
+    $('pa').textContent=P.g.t?(ok?'找到了！':'借代詞是黃色的詞。')+`第二步：「${x.word}」是指什麼？`:(ok?'找到線索了！':'線索是黃色的詞。')+'第二步：這是哪一個'+(x.g==='fest'?'節日？':'季節？');pOpts()});
   scrollTo(0,0)}
-function pOpts(){const x=P.x,sea=x.a.length===1,o=sea?SEASONS.filter(v=>v===x.a||x.pool.includes(v)):shuffle([x.a,...shuffle(x.pool).slice(0,3)]);
+function pOpts(){const x=P.x,sea=SEASONS.includes(x.a),o=sea?SEASONS.filter(v=>v===x.a||x.pool.includes(v)):shuffle([x.a,...shuffle(x.pool).slice(0,3)]);
   $('po').innerHTML=`<div class="opts">${o.map(v=>`<button class="opt">${v}</button>`).join('')}</div>`;const bs=[...$('po').querySelectorAll('.opt')];
   bs.forEach((b,k)=>b.onclick=()=>{const ok=o[k]===x.a;bs.forEach((c,j)=>{c.disabled=true;if(o[j]===x.a)c.classList.add('ok')});if(!ok)b.classList.add('no');
-    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,P.g.t?'年齡':'詩詞');
+    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代'}[P.g.t]||'詩詞');
     $('ex').innerHTML=`<div class="card exp ${ok?'':'no'}" style="margin-top:16px"><h3>${ok?'答對了':'正確答案：'+full(x.a)}</h3>${x.by?`<div>${x.done}</div><div>${x.by}〈${x.title}〉</div>`:x.done!==x.q?`<div>${x.done}</div>`:''}<div>${x.why}。</div>${x.trap?`<div><b>小心：</b>${x.trap}。</div>`:''}<button class="snd" style="margin-top:10px" onclick="clip('${x.id}')">🔊 聽一次</button></div><button class="btn" onclick="pAsk()">${P.pos>=P.q.length?'看結果':'下一題'}</button>`;
     clip(x.id);$('ex').scrollIntoView({behavior:'smooth',block:'nearest'})});
   $('po').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function pEnd(){cur=null;const k='poem-'+P.g.id,w=LS(WK,{}),pay=!w[k]||w[k].date!==day(),e=pay?P.right:0;   // 每組一天只給一次星星
   w[k]={right:P.right,total:P.total,date:day()};localStorage.setItem(WK,JSON.stringify(w));if(e){localStorage.setItem('xr_stars',stars()+e);$('stars').textContent=stars()}
-  const rec=LS('xr_records',[]);rec.push({unit:P.g.t?'review-age':'review-poem',acc:Math.round(P.right/P.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push();syncSoon();
+  const rec=LS('xr_records',[]);rec.push({unit:'review-'+(P.g.t||'poem'),acc:Math.round(P.right/P.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push();syncSoon();
   const no=[...new Set(P.q.slice(P.total))];
-  app.innerHTML=`<div class="card done"><div class="note">${P.g.t?'年齡代稱':'詩詞'}：${P.g.name}</div><div class="big">答對 ${P.right} / ${P.total}</div><p class="note">${P.g.t||P.g.id==='word'?'':`線索找對 ${P.clue} / ${P.total}<br>`}${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="pStart(${P.i})">再練一次</button><button class="btn alt" onclick="poem(${P.g.t?"'age'":""})">回上一頁</button></div>`+(no.length?`<h2>答錯的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div>`:'');scrollTo(0,0)}
-const M={today:days,listen,poem:()=>poem(),age,hot,more};
-function go(m){if(!M[m])m='today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(m==='age'?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
+  app.innerHTML=`<div class="card done"><div class="note">${TN(P.g.t)}：${P.g.name}</div><div class="big">答對 ${P.right} / ${P.total}</div><p class="note">${!P.q[0].by?'':`${P.g.t?'借代詞':'線索'}找對 ${P.clue} / ${P.total}<br>`}${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="pStart(${P.i})">再練一次</button><button class="btn alt" onclick="go('${P.g.t||'poem'}')">回上一頁</button></div>`+(no.length?`<h2>答錯的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div>`:'');scrollTo(0,0)}
+const M={today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),hot,more};
+function go(m){if(!M[m])m='today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ── 回報 ──

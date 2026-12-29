@@ -1,12 +1,12 @@
-// 產生詩詞與年齡代稱音檔：node scripts/gen-poem-audio.js          核對讀音並產生 MP3
+// 產生詩詞、年齡代稱、借代詞音檔：node scripts/gen-poem-audio.js          核對讀音並產生 MP3
 //              node scripts/gen-poem-audio.js --read   只印出每一句實際念的注音（人工核對用）
 //              node scripts/gen-poem-audio.js --accept 人工核對無誤後，把現在的讀音存成標準（poem-read.json）
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
-const {POEMS,PTRACKS,full}=require('../poem-data.js'),{AGES,ATRACKS,LIFE}=require('../age-data.js'),{VOICES}=require('../review-data.js');
+const {POEMS,PTRACKS,full}=require('../poem-data.js'),{AGES,ATRACKS,LIFE}=require('../age-data.js'),{JIE,JTRACKS,TALES}=require('../borrow-data.js'),{VOICES}=require('../review-data.js');
 const OUT=path.resolve(__dirname,'../audio/review'),STD=path.join(__dirname,'poem-read.json'),mode=process.argv[2]||'';
 // 引擎會念錯的字，用同音字代替（只影響聲音，不影響畫面文字）；讀音依教育部《重編國語辭典修訂本》
 const FIX=[['不禁夜','不進夜'],['韋應物','韋硬物'],['明朝為子推','明招未子推'],['待到什麼日','代到什麼日'],['斗柄','抖柄'],['為異客','圍異客'],['冷露','冷路'],['竹露','竹路'],['才露','才路'],['露從今','路從今'],['沒馬蹄','墨馬蹄'],['地白樹','第白樹'],
- ['還來就','環來就'],['好還鄉','好環鄉'],['長出來','掌出來'],['立上頭','立上投'],['清平樂','清平月'],['何處看','何處刊'],['纖雲','仙雲'],['總角','總決'],['舞勺','舞灼'],['叫做勺','叫做灼'],['地支','第支'],['斗杓','抖標'],['大如席','大，如席'],['崔液','崔夜'],['寂無聲','極無聲']];
+ ['還來就','環來就'],['好還鄉','好環鄉'],['長出來','掌出來'],['立上頭','立上投'],['清平樂','清平月'],['何處看','何處刊'],['纖雲','仙雲'],['總角','總決'],['舞勺','舞灼'],['叫做勺','叫做灼'],['地支','第支'],['種桑','眾桑'],['種麻','眾麻'],['種下','眾下'],['種杏','眾杏'],['樂工','月工'],['為五斗米','未五抖米'],['五斗米','五抖米'],['為玉帛','圍玉帛'],['結拜為','結拜圍'],['結為什麼','結圍什麼'],['帆','凡'],['脈脈','墨墨'],['陽地僻','陽第僻'],['情偏切','情偏妾'],['褲子弟','褲紫弟'],['一日聲','宜日聲'],['面場圃','面常圃'],['斗杓','抖標'],['大如席','大，如席'],['崔液','崔夜'],['寂無聲','極無聲']];
 const say=t=>FIX.reduce((a,[x,y])=>a.split(x).join(y),t).replace(/[「」]/g,'').replace(/[&<>]/g,'');
 const br=ms=>`<break time='${ms}ms'/>`,P=(t,ms=350)=>t.replace(/([一二三四五六七八九十])、(?=[一二三四五六七八九十])/g,'$1').split(/[，。？：、]/).filter(Boolean).map(s=>({t:say(s),ms}));   // 每一小句分開念，讀音才固定
 const G=(a,ms)=>{if(a.length)a[a.length-1].ms=ms;return a};   // 最後一句後面停多久
@@ -14,17 +14,23 @@ const ask=x=>(x.say||x.text).replace(/□+/g,'什麼');
 const quiz=x=>[...G(P(ask(x),500),700),...G(P(x.g==='fest'?'是哪一個節日？':'是哪一個季節？'),3500),...G(P(full(x.a)),500),...G(P(x.why),800),...G(P(x.done,450),1800)];
 const word=x=>[...G(P(x.q),2600),...G(P(full(x.a)),450),...G(P(x.why),1500)];
 const poem=x=>[...G(P(x.title),500),...G(P(x.by),1100),...G(P(x.full,900),1500),...G(P((x.g==='fest'||x.g==='season')?'這首詩寫的是'+full(x.a):''),900),...G(P(x.full,900),2600)];
+const guess=x=>[...G(P(ask(x),500),3500),...G(P(x.a),500),...G(P(x.why),800),...G(x.done===x.q?[]:P(x.done,450),1800)];
+const verse=x=>[...G(P(x.text,500),700),...G(P(x.word+'是指什麼？'),3500),...G(P(x.a),500),...G(P(x.why),800),...G(P(x.text,450),1800)];
 const T=[
  [...G(P('早安，詩詞快問快答，想到答案就大聲說出來'),1200),...POEMS.filter(PTRACKS[0].pick).flatMap(word),...P('全部答完了，今天也加油')],
  [...G(P('詩詞猜一猜，這一段猜節日'),1200),...POEMS.filter(PTRACKS[1].pick).flatMap(quiz),...P('節日猜完了')],
  [...G(P('詩詞猜一猜，這一段猜季節'),1200),...POEMS.filter(PTRACKS[2].pick).flatMap(quiz),...P('季節猜完了')],
  [...G(P('睡前聽詩，不用回答，放輕鬆慢慢聽'),1800),...POEMS.filter(PTRACKS[3].pick).flatMap(poem),...P('今天的詩念完了，晚安')],
  [...G(P('早安，年齡代稱快問快答，想到答案就大聲說出來'),1200),...AGES.filter(ATRACKS[0].pick).flatMap(word),...P('全部答完了，今天也加油')],
- [...G(P('年齡代稱猜一猜'),1200),...AGES.filter(ATRACKS[1].pick).flatMap(x=>[...G(P(ask(x),500),3500),...G(P(x.a),500),...G(P(x.why),800),...G(x.done===x.q?[]:P(x.done,450),1800)]),...P('年齡代稱猜完了')],
- [...G(P('睡前聽一聽，從出生到一百歲，不用回答，放輕鬆慢慢聽'),1800),...LIFE.flatMap(t=>[...G(P(t,600),1500),...G(P(t,600),2600)]),...P('今天的年齡代稱念完了，晚安')]];
-const FILES=[...PTRACKS,...ATRACKS].map(t=>t.file),SLOW=[3,6];
+ [...G(P('年齡代稱猜一猜'),1200),...AGES.filter(ATRACKS[1].pick).flatMap(guess),...P('年齡代稱猜完了')],
+ [...G(P('睡前聽一聽，從出生到一百歲，不用回答，放輕鬆慢慢聽'),1800),...LIFE.flatMap(t=>[...G(P(t,600),1500),...G(P(t,600),2600)]),...P('今天的年齡代稱念完了，晚安')],
+ [...G(P('早安，借代詞快問快答，想到答案就大聲說出來'),1200),...JIE.filter(JTRACKS[0].pick).flatMap(word),...P('全部答完了，今天也加油')],
+ [...G(P('借代詞猜一猜，這一段聽詩句'),1200),...JIE.filter(JTRACKS[1].pick).flatMap(verse),...P('詩句猜完了')],
+ [...G(P('借代詞猜一猜，這一段聽句子'),1200),...JIE.filter(JTRACKS[2].pick).flatMap(guess),...P('借代詞猜完了')],
+ [...G(P('睡前聽故事，借代詞是怎麼來的，不用回答，放輕鬆慢慢聽'),1800),...TALES.flatMap(([a,b])=>[...G(P(a,500),1000),...G(P(b,400),1300),...G(P(b,400),2800)]),...P('今天的故事說完了，晚安')]];
+const FILES=[...PTRACKS,...ATRACKS,...JTRACKS].map(t=>t.file),SLOW=[3,6,10];
 const clips=POEMS.map(x=>({id:x.id,p:x.g==='word'?[...G(P(x.q),600),...P(full(x.a))]:[...G(P(x.done),600),...P(full(x.a))]}));
-clips.push(...AGES.map(x=>({id:x.id,p:x.done===x.q?[...G(P(x.q),600),...P(x.a)]:P(x.done)})));
+clips.push(...[...AGES,...JIE].map(x=>({id:x.id,p:x.by?[...G(P(x.text),600),...P(x.word),...P(x.a)]:x.done===x.q?[...G(P(x.q),600),...P(x.a)]:P(x.done)})));
 const ssml=(p,slow)=>(slow?"<prosody rate='-18%' volume='70'>":'')+p.map(s=>s.t+'。'+br(s.ms)).join('')+(slow?'</prosody>':'');
 const N=4,TMP=fs.mkdtempSync(path.join(os.tmpdir(),'poem-'));
 const run=jobs=>Promise.all(Array.from({length:N},(_,k)=>new Promise((ok,no)=>{const g=jobs.filter((_,i)=>i%N===k),a=path.join(TMP,k+'.json'),b=path.join(TMP,k+'o.json');if(!g.length)return ok([]);fs.writeFileSync(a,JSON.stringify(g));

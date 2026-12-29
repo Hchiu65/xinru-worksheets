@@ -1,4 +1,4 @@
-// 年齡代稱題庫（review.html 的「詩詞・年齡」分頁與 scripts/gen-poem-audio.js 共用，接在 poem-data.js 後面載入）
+// 年齡代稱題庫（review.html 的「主題」分頁與 scripts/gen-poem-audio.js 共用，接在 poem-data.js 後面載入）
 // 歲數與讀音依教育部《重編國語辭典修訂本》；辭典沒有寫明歲數的詞不出題。id 上線後不可以改（紀錄靠它接續）
 const Y=(g,id,a,q,why,o,trap)=>({id,g,a,q,why,o,trap,key:'齡|'+id,text:q,done:q.replace('□□',a),pool:o});
 const KID=['二十歲的男子','五十歲的人','高壽的老人'];
