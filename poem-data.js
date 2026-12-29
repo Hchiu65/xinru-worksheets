@@ -113,7 +113,7 @@ const SEASONS=['春','夏','秋','冬'],FESTS=['春節','元宵','寒食','清�
 POEMS.forEach(x=>{x.key='詩|'+x.id;x.full=FULL[x.id];x.text=x.q.replace(/[|*]/g,'');x.done=x.text.replace('□□',x.a).replace('□',x.f||x.a);   // done：填好答案的原文
   x.pool=x.o||(x.g==='fest'||x.fest?FESTS:SEASONS).filter(v=>v!==x.a&&!(x.not||[]).includes(v))});
 const PGROUPS=[{id:'fest',name:'節日',how:'先點線索，再選節日'},{id:'season',name:'季節',how:'先點線索，再選季節'},{id:'word',name:'線索詞',how:'看到關鍵詞，馬上想到季節或節日'}];
-const full=a=>SEASONS.includes(a)?a+'天':/^(七夕|冬至|春節|農曆)/.test(a)?a:a+'節';   // 春→春天、中秋→中秋節
+const full=a=>SEASONS.includes(a)?a+'天':!FESTS.includes(a)||/^(七夕|冬至|春節)$/.test(a)?a:a+'節';   // 春→春天、中秋→中秋節
 // 依時段聽的音檔（audio/review/聲音/，由 scripts/gen-poem-audio.js 產生）。next：播完自動接哪一段；睡前那段播完就停
 const PTRACKS=[
   {file:'p1-morning.mp3',name:'早上・快問快答',how:'線索詞，想到答案就大聲說',pick:x=>x.g==='word'},
