@@ -89,8 +89,10 @@ h2{font-size:21px;margin:22px 0 10px}
 <script src="borrow-data.js"></script>
 <script src="title-data.js"></script>
 <script src="gift-data.js"></script>
+<script src="social-data.js"></script>
 <script>
-const GAME_ID='review',GAME_SOURCE='總複習',FB_URL='https://xinru-class-default-rtdb.firebaseio.com',SIZE=15;
+const G4=/[?&]g4\b/.test(location.search);   // review.html?g4：四年級區。作答存在同一份紀錄（雲端一起備份），統計分開算
+const GAME_ID='review',GAME_SOURCE=G4?'四年級':'總複習',FB_URL='https://xinru-class-default-rtdb.firebaseio.com',SIZE=15;
 const $=id=>document.getElementById(id),app=$('app');
 const BY=Object.fromEntries(REVIEW.map(x=>[x.id,x]));
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -146,15 +148,16 @@ const got=s=>Math.min(s.pos,s.total),pct=s=>Math.round(s.right/s.total*100);
 const missed=()=>{const L=[];for(let n=-1;n>-60&&day(n)>=first();n--){const s=S.days[day(n)];if(!s||!s.done)L.push(day(n))}return L};
 // 每天練了什麼：從逐次作答紀錄算出來，包含所有主題。同一題同一天只算第一次作答
 const dOf=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function daily(){const D={};for(const [t,id,ok,src] of S.log){if(t<1e12)continue;const m=D[dOf(t)]=D[dOf(t)]||{};if(!m[id])m[id]={ok:!!ok,no:0,src:src==='重練'?'每日':src};if(!ok)m[id].no++}return D}
+const mine=id=>id.startsWith('社|')===G4;   // 這一題屬於現在這一區
+function daily(){const D={};for(const [t,id,ok,src] of S.log){if(t<1e12||!mine(id))continue;const m=D[dOf(t)]=D[dOf(t)]||{};if(!m[id])m[id]={ok:!!ok,no:0,src:src==='重練'?'每日':src};if(!ok)m[id].no++}return D}
 const acc=m=>{const L=Object.values(m),r=L.filter(x=>x.ok).length;return {n:L.length,r,p:L.length?Math.round(r/L.length*100):0}};
 const SRC={每日:'每日 15 題',年齡:'年齡代稱',借代:'借代詞',問答:'親子問答',加強:'弱點加強'};
 function qa(id){const x=BY[id];if(x)return [x.t==='念'?esc(x.ask):mark(x),esc(x.t==='念'?x.ans:x.a)+`<div class="h">${esc(x.h||x.m)}</div>`];
   const p=POEMS.find(x=>x.key===id);if(p)return [pv(p),full(p.a)+`<div class="h">${p.why}</div>`];
   const [,g,q]=id.split('|'),w=GROUPS.flatMap(G=>G.rows).find(x=>x.g===g&&x.q===q);return w?[mark(w),esc(w.a)+`<div class="h">${esc(w.h)}</div>`]:null}
-function dayView(d){cur=null;const m=daily()[d]||{},a=acc(m),s=S.days[d],by={};for(const [id,r] of Object.entries(m))(by[r.src]=by[r.src]||{})[id]=r;
+function dayView(d){cur=null;const m=daily()[d]||{},a=acc(m),s=G4?null:S.days[d],by={};for(const [id,r] of Object.entries(m))(by[r.src]=by[r.src]||{})[id]=r;
   const no=Object.entries(m).filter(([,r])=>r.no).sort((a,b)=>b[1].no-a[1].no).map(([id,r])=>[qa(id),r]).filter(x=>x[0]);
-  const can=s||(d>=first()&&d<=day(AHEAD));
+  const can=!G4&&(s||(d>=first()&&d<=day(AHEAD)));
   app.innerHTML=`<div class="card done"><div class="note">${md(d)} 的練習</div><div class="big">答對 ${a.r} / ${a.n}</div><p class="note">正確率 ${a.p}%（每題只算當天第一次作答）</p></div>
   <div class="card"><table class="tbl">${Object.entries(by).map(([k,v])=>{const c=acc(v);return `<tr><td>${SRC[k]||k}</td><td>答對 ${c.r} / ${c.n}</td><td>${c.p}%</td></tr>`}).join('')}</table></div>`+
   (no.length?`<h2>答錯過的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(([q,r])=>`<tr><td class="pv">${q[0]}</td><td style="min-width:7em">${q[1]}${r.no>1?`<div class="h">錯了 ${r.no} 次</div>`:''}</td></tr>`).join('')}</table></div>`:'')+
@@ -162,22 +165,22 @@ function dayView(d){cur=null;const m=daily()[d]||{},a=acc(m),s=S.days[d],by={};f
 let mon=null;
 function days(){
   cur=null;const t=day(),f=first(),last=day(AHEAD);mon=mon||t.slice(0,7);
-  const [y,m]=mon.split('-').map(Number),pad=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),D=Object.values(S.days).filter(s=>s.done),n=D.reduce((a,s)=>a+s.total,0),s=S.days[t];
+  const [y,m]=mon.split('-').map(Number),pad=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),D=G4?[]:Object.values(S.days).filter(s=>s.done),n=D.reduce((a,s)=>a+s.total,0),s=G4?null:S.days[t];
   const LOG=daily(),ld=Object.keys(LOG).sort(),lo=ld[0]&&ld[0]<f?ld[0]:f,T={};for(const k in LOG)for(const id in LOG[k])T[k+id]=LOG[k][id];const all=acc(T),act=new Set([...ld,...D.map(s=>s.date)]).size;
-  const cell=i=>{const d=mon+'-'+String(i).padStart(2,'0'),s=S.days[d];let c='',l='';
-    if(s&&s.done){c='ok';l=pct(s)+'%'}else if(s&&s.pos){c='part';l=got(s)+'/'+s.total}else if(LOG[d]){c='part';l='練'+acc(LOG[d]).n+'題'}else if(d<t&&d>=f){c='miss';l='沒做'}else if(d>t&&d<=last){c='soon';l='可先做'}else if(d===t)l='今天';
-    return `<button class="${c} ${d===t?'now':''}" data-d="${d}" ${!s&&!LOG[d]&&(d<f||d>last)?'disabled':''}>${i}<small>${l||'&nbsp;'}</small></button>`};
-  app.innerHTML=(PARENT?'<p class="who">家長裝置：看練習進度</p>':'')+`<button class="btn" style="margin:0 0 16px" onclick="openDay(day())">${PARENT?`今天：${!s||!s.pos?'還沒做':s.done?`答對 ${s.right} / ${s.total}`:`做到 ${got(s)} / ${s.total}`}`:!s||!s.pos?'開始今天的 15 題':s.done?`看今天的結果（答對 ${s.right} / ${s.total}）`:`繼續今天的題目（做到 ${got(s)} / ${s.total}）`}</button>
+  const cell=i=>{const d=mon+'-'+String(i).padStart(2,'0'),s=G4?null:S.days[d];let c='',l='';
+    if(s&&s.done){c='ok';l=pct(s)+'%'}else if(s&&s.pos){c='part';l=got(s)+'/'+s.total}else if(LOG[d]){c='part';l='練'+acc(LOG[d]).n+'題'}else if(!G4&&d<t&&d>=f){c='miss';l='沒做'}else if(!G4&&d>t&&d<=last){c='soon';l='可先做'}else if(d===t)l='今天';
+    return `<button class="${c} ${d===t?'now':''}" data-d="${d}" ${!s&&!LOG[d]&&(G4||d<f||d>last)?'disabled':''}>${i}<small>${l||'&nbsp;'}</small></button>`};
+  app.innerHTML=(PARENT?'<p class="who">家長裝置：看練習進度</p>':'')+(G4?'':`<button class="btn" style="margin:0 0 16px" onclick="openDay(day())">${PARENT?`今天：${!s||!s.pos?'還沒做':s.done?`答對 ${s.right} / ${s.total}`:`做到 ${got(s)} / ${s.total}`}`:!s||!s.pos?'開始今天的 15 題':s.done?`看今天的結果（答對 ${s.right} / ${s.total}）`:`繼續今天的題目（做到 ${got(s)} / ${s.total}）`}</button>`)+`
   <div class="card"><div class="mon"><button aria-label="上個月" data-go="-1" ${mon<=lo.slice(0,7)?'disabled':''}>◀</button><span>${y} 年 ${m} 月</span><button aria-label="下個月" data-go="1" ${mon>=last.slice(0,7)?'disabled':''}>▶</button></div>
   <div class="cal">${[...'日一二三四五六'].map(w=>`<div class="wd">${w}</div>`).join('')}${'<div></div>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(i+1)).join('')}</div></div>
   <div class="card"><h3 style="margin-bottom:10px">全部練習</h3><div class="sum"><div><b>${act}</b>練習天數</div><div><b>${all.n?all.p+'%':'—'}</b>正確率</div><div><b>${all.n}</b>作答題數</div></div></div>
-  <div class="card"><h3 style="margin-bottom:10px">每日 15 題</h3><div class="sum"><div><b>${D.length}</b>完成天數</div><div><b>${n?Math.round(D.reduce((a,s)=>a+s.right,0)/n*100)+'%':'—'}</b>平均正確率</div><div><b>${passed()}/${REVIEW.length}</b>過關題數</div></div></div>
-  <p class="note">點日期就能做那一天的 15 題。沒空的日子可以之後補做，時間多時可以先做後面 ${AHEAD} 天。綠色的百分比是每日 15 題的正確率；「練○題」是那天練了其他主題。點有練習的日期，可以看答錯的題目。</p>
+  ${G4?'<p class="note">「練○題」是那天練習的題數，點日期可以看答錯的題目。私中總複習的紀錄另外計算。</p>':`<div class="card"><h3 style="margin-bottom:10px">每日 15 題</h3><div class="sum"><div><b>${D.length}</b>完成天數</div><div><b>${n?Math.round(D.reduce((a,s)=>a+s.right,0)/n*100)+'%':'—'}</b>平均正確率</div><div><b>${passed()}/${REVIEW.length}</b>過關題數</div></div></div>
+  <p class="note">點日期就能做那一天的 15 題。沒空的日子可以之後補做，時間多時可以先做後面 ${AHEAD} 天。綠色的百分比是每日 15 題的正確率；「練○題」是那天練了其他主題。點有練習的日期，可以看答錯的題目。</p>`}
   <div class="card"><h3>學習紀錄</h3><p class="note" style="margin:6px 0 12px" id="lg">${logText()}</p><p class="note" id="sy">${syText()}</p><div class="acts" style="margin-bottom:12px">${syOn()?'<button class="btn alt" onclick="syncNow()">立刻同步</button>':''}<button class="btn alt" onclick="syForm()">雲端同步設定</button></div><div class="acts"><button class="btn alt" onclick="backup()">存一份備份</button><button class="btn alt" onclick="$('imp').click()">讀取備份</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="restore(this.files[0])"></div>`;
-  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d,s=S.days[d];LOG[d]&&(PARENT||s&&s.done||d<t||Object.values(LOG[d]).some(r=>r.src!=='每日'))?dayView(d):openDay(d)});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d,s=S.days[d];if(G4&&!LOG[d])return;LOG[d]&&(G4||PARENT||s&&s.done||d<t||Object.values(LOG[d]).some(r=>r.src!=='每日'))?dayView(d):openDay(d)});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const d=new Date(y,m-1+ +b.dataset.go,1);mon=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');days()});
 }
-const logText=()=>{const w={};for(const k in S.items)w[k]=0;for(const [,id,ok] of S.log)w[id]=(w[id]||0)+(ok?0:1);const k=Object.keys(w);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,i)=>a+Math.max(w[i],S.items[i]?S.items[i].w:0),0)} 次，逐次作答紀錄 ${S.log.length} 筆。題目更新後，這些紀錄會保留。`};
+const logText=()=>{const w={},N=S.log.filter(r=>mine(r[1]));if(!G4)for(const k in S.items)w[k]=0;for(const [,id,ok] of N)w[id]=(w[id]||0)+(ok?0:1);const k=Object.keys(w);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,i)=>a+Math.max(w[i],S.items[i]?S.items[i].w:0),0)} 次，逐次作答紀錄 ${N.length} 筆。題目更新後，這些紀錄會保留。`};
 function backup(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'xr_review',ver:1,saved:day(),data:S,weak:LS(WK,{})})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='總複習紀錄_'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 // 讀取備份是「合併」，不會蓋掉這台裝置上的紀錄
 function mergeWeak(w){const n=LS(WK,{});for(const k in w||{})if(!n[k]||w[k].date>n[k].date)n[k]=w[k];localStorage.setItem(WK,JSON.stringify(n))}
@@ -282,8 +285,8 @@ let rate=1;
 function listen(){
   cur=null;app.innerHTML=(VOICES.length<2?'':`<div class="speed">聲音 ${VOICES.map(v=>`<button data-v="${v.id}" class="${v.id===voice?'on':''}">${v.name}（${v.kind}）</button>`).join('')}</div>`)+`<p class="note">播放後可以鎖定螢幕繼續聽。先按「下載」，沒有網路也能聽。睡前那段播完就停，不會接下一段。</p>
   <div class="speed" id="spd">速度 ${[0.8,1,1.2].map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r===1?'正常':r===0.8?'慢':'快'}</button>`).join('')}</div>`+
-  PTRACKS.map((t,i)=>{const L=t.lines||POEMS.filter(t.pick),sl=!t.lines&&L[0].full,T=TN(t.t);return `${i&&PTRACKS[i-1].t===t.t?'':`<h2>${T}：早上、洗澡、睡前</h2>`}<div class="card trk"><h3>${t.name}</h3><p>${L.length} ${t.lines?'個':sl?'首':'題'}　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="${T}_${t.name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>t.lines?`${k+1}. ${esc(x)}`:`${k+1}. ${esc(sl?x.title+'（'+x.by+'）　'+x.full:x.text)}　<b>${full(x.a)}</b>`).join('<br>')}</details></div>`}).join('')+'<h2>字音、國字與常識</h2>'+
-  TRACKS.map((t,i)=>{const L=REVIEW.filter(t.pick);return `<div class="card trk"><h3>${i+1}. ${t.name}</h3><p>${L.length} 題　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="總複習${i+1}_${t.name}_${VOICES.find(v=>v.id===voice).name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>`${k+1}. ${x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>'}`).join('<br>')}</details></div>`}).join('');
+  PTRACKS.map((t,i)=>{const L=t.lines||POEMS.filter(t.pick),sl=!t.lines&&L[0].full,T=TN(t.t);return `${i&&PTRACKS[i-1].t===t.t?'':`<h2>${T}：早上、洗澡、睡前</h2>`}<div class="card trk"><h3>${t.name}</h3><p>${L.length} ${t.lines?'個':sl?'首':'題'}　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="${T}_${t.name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>t.lines?`${k+1}. ${esc(x)}`:`${k+1}. ${esc(sl?x.title+'（'+x.by+'）　'+x.full:x.text)}　<b>${full(x.a)}</b>`).join('<br>')}</details></div>`}).join('')+(G4?'':'<h2>字音、國字與常識</h2>')+
+  (G4?[]:TRACKS).map((t,i)=>{const L=REVIEW.filter(t.pick);return `<div class="card trk"><h3>${i+1}. ${t.name}</h3><p>${L.length} 題　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="總複習${i+1}_${t.name}_${VOICES.find(v=>v.id===voice).name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>`${k+1}. ${x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>'}`).join('<br>')}</details></div>`}).join('');
   const A=[...app.querySelectorAll('audio')];
   A.forEach((a,i)=>{a.onplay=()=>{player.pause();A.forEach(b=>b!==a&&b.pause());a.playbackRate=rate;if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:[...PTRACKS,...TRACKS][i].name,artist:'總複習'})};
     a.onended=()=>{const n=i<PTRACKS.length?PTRACKS[i].next:i+1;if(n&&A[n])A[n].play()}});   // 睡前那段播完就停
@@ -361,9 +364,10 @@ POEMS.push(...AGES);PGROUPS.push(...AGROUPS);PTRACKS.push(...ATRACKS);   // 年�
 POEMS.push(...JIE);PGROUPS.push(...JGROUPS);PTRACKS.push(...JTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+JTRACKS.indexOf(t)+1}:t));
 POEMS.push(...CWS);PGROUPS.push(...CGROUPS);PTRACKS.push(...CTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+CTRACKS.indexOf(t)+1}:t));
 POEMS.push(...TIS);PGROUPS.push(...TGROUPS);PTRACKS.push(...TTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+TTRACKS.indexOf(t)+1}:t));
-const TOPICS={poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭'},TN=t=>TOPICS[t||'poem'];
+if(G4){POEMS.length=PGROUPS.length=PTRACKS.length=0;POEMS.push(...SOS);PGROUPS.push(...SGROUPS);PTRACKS.push(...STRACKS.map((t,i)=>t.next?{...t,next:i+1}:t))}
+const TOPICS=G4?{so:'社會'}:{poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭'},TN=t=>TOPICS[t||'poem'];
 const pv=x=>x.q.split('|').map(c=>c[0]==='*'?c.slice(1).replace(/^([^，。]+)/,'<b>$1</b>'):c).join('');
-function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
+function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題社]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
 function poem(t){cur=null;const w=LS(WK,{}),m=pStat();
   app.innerHTML=`<div class="speed">${Object.keys(TOPICS).map(k=>`<button class="${k===(t||'poem')?'on':''}" onclick="go('${k}')">${TOPICS[k]}</button>`).join('')}</div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p>`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
     return `<div class="card"><h3>${g.name}</h3><p class="note" style="margin:4px 0 12px">${g.how}<br>共 ${L.length} 題，目前會 ${ok} 題${r?`，上次答對 ${r.right} / ${r.total}`:''}</p><div class="acts"><button class="btn alt" onclick="pIntro(${i})">先看一遍</button><button class="btn" onclick="pStart(${i})">開始練習</button></div></div>`}).join('')+'<button class="btn alt" onclick="go(\'listen\')">用耳朵聽：早上、洗澡、睡前</button>'}
@@ -382,7 +386,7 @@ function pAsk(){
 function pOpts(){const x=P.x,sea=SEASONS.includes(x.a),o=sea?SEASONS.filter(v=>v===x.a||x.pool.includes(v)):shuffle([x.a,...shuffle(x.pool).slice(0,3)]);
   $('po').innerHTML=`<div class="opts">${o.map(v=>`<button class="opt">${v}</button>`).join('')}</div>`;const bs=[...$('po').querySelectorAll('.opt')];
   bs.forEach((b,k)=>b.onclick=()=>{const ok=o[k]===x.a;bs.forEach((c,j)=>{c.disabled=true;if(o[j]===x.a)c.classList.add('ok')});if(!ok)b.classList.add('no');
-    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代',cheng:'稱謂',ti:'題辭'}[P.g.t]||'詩詞');
+    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代',cheng:'稱謂',ti:'題辭',so:'社會'}[P.g.t]||'詩詞');
     $('ex').innerHTML=`<div class="card exp ${ok?'':'no'}" style="margin-top:16px"><h3>${ok?'答對了':'正確答案：'+full(x.a)}</h3>${x.by?`<div>${x.done}</div><div>${x.by}〈${x.title}〉</div>`:x.done!==x.q?`<div>${x.done}</div>`:''}<div>${x.why}。</div>${x.trap?`<div><b>小心：</b>${x.trap}。</div>`:''}<button class="snd" style="margin-top:10px" onclick="clip('${x.id}')">🔊 聽一次</button></div><button class="btn" onclick="pAsk()">${P.pos>=P.q.length?'看結果':'下一題'}</button>`;
     clip(x.id);$('ex').scrollIntoView({behavior:'smooth',block:'nearest'})});
   $('po').scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -391,8 +395,8 @@ function pEnd(){cur=null;const k='poem-'+P.g.id,w=LS(WK,{}),pay=!w[k]||w[k].date
   const rec=LS('xr_records',[]);rec.push({unit:'review-'+(P.g.t||'poem'),acc:Math.round(P.right/P.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push();syncSoon();
   const no=[...new Set(P.q.slice(P.total))];
   app.innerHTML=`<div class="card done"><div class="note">${TN(P.g.t)}：${P.g.name}</div><div class="big">答對 ${P.right} / ${P.total}</div><p class="note">${!P.q[0].by?'':`${P.g.t?'借代詞':'線索'}找對 ${P.clue} / ${P.total}<br>`}${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="pStart(${P.i})">再練一次</button><button class="btn alt" onclick="go('${P.g.t||'poem'}')">回上一頁</button></div>`+(no.length?`<h2>答錯的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div>`:'');scrollTo(0,0)}
-const M={today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),hot,more};
-function go(m){if(!M[m])m='today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
+const M=G4?{today:days,listen,poem:()=>poem('so'),so:()=>poem('so')}:{today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),hot,more};
+function go(m){if(!M[m])m=G4?'so':'today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ── 回報 ──
@@ -400,7 +404,8 @@ function openRep(){$('rq').textContent=cur?cur.q+' → '+cur.a:'（請在下面�
 function closeRep(){$('ov').classList.remove('show')}
 async function sendRep(){const d={game:GAME_ID,source:GAME_SOURCE,qText:$('rq').textContent,categories:[...document.querySelectorAll('#cats input:checked')].map(c=>c.value),note:$('rn').value.trim(),player:localStorage.getItem('xr_name')||'匿名',date:new Date().toLocaleDateString('zh-TW'),ts:Date.now(),resolved:false};
   try{const r=await fetch(`${FB_URL}/error_reports.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;closeRep()}catch(e){$('rs').textContent='沒有送出，請再按一次'}}
-$('stars').textContent=stars();go(location.hash.slice(1)||'today');
+if(G4){document.title='四年級複習';document.querySelector('header h1').textContent='四年級複習';const nb=m=>document.querySelector(`nav [data-m="${m}"]`);nb('today').textContent='學習紀錄';nb('hot').remove();nb('more').remove();nb('today').parentNode.append(nb('today'))}
+$('stars').textContent=stars();go(location.hash.slice(1)||(G4?'so':'today'));
 </script>
 </body>
 </html>

@@ -323,6 +323,7 @@ body { font-family:"標楷體","DFKai-SB",serif; background:#f0f4ff; color:#333;
 <div class="tab-bar-wrap">
   <div class="tab-bar" id="unit-tabs">
     <button class="tab-btn" data-u="100" onclick="switchUnit(100)">📚 總複習</button>
+    <button class="tab-btn" data-u="40" onclick="switchUnit(40)">🎒 四年級</button>
     <button class="tab-btn" data-u="1" onclick="switchUnit(1)">第一單元</button>
     <button class="tab-btn" data-u="2" onclick="switchUnit(2)">第二單元</button>
     <button class="tab-btn" data-u="3" onclick="switchUnit(3)">第三單元</button>
@@ -1238,6 +1239,44 @@ body { font-family:"標楷體","DFKai-SB",serif; background:#f0f4ff; color:#333;
     </div>
   </a>
 
+  <!-- 四年級 -->
+  <a class="unit-card" href="review.html?g4#so" data-unit="40">
+    <div class="card-left">
+      <div class="unit-emoji ue-teal">🏮</div>
+      <div class="unit-title">社會期末考</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">第三、四單元：祭典、節日、老街、農民曆</div>
+        <div class="unit-tags"><span class="tag tg-blue">四上社會</span><span class="tag tg-gold">⭐ 得星星</span></div>
+      </div>
+    </div>
+  </a>
+  <a class="unit-card" href="review.html?g4#listen" data-unit="40">
+    <div class="card-left">
+      <div class="unit-emoji ue-teal">🎧</div>
+      <div class="unit-title">社會用耳朵聽</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">早上、洗澡、睡前的音檔</div>
+        <div class="unit-tags"><span class="tag tg-blue">四上社會</span><span class="tag tg-gold">⭐ 得星星</span></div>
+      </div>
+    </div>
+  </a>
+  <a class="unit-card" href="review.html?g4#today" data-unit="40">
+    <div class="card-left">
+      <div class="unit-emoji ue-teal">📅</div>
+      <div class="unit-title">四年級學習紀錄</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">每天練了幾題、正確率、答錯的題目</div>
+        <div class="unit-tags"><span class="tag tg-blue">學習紀錄</span><span class="tag tg-gold">⭐ 得星星</span></div>
+      </div>
+    </div>
+  </a>
+
   <!-- 有得3C -->
   <a class="unit-card" href="y3c-match.html" data-gid="y3c-match" data-unit="0">
     <div class="card-left">
@@ -1923,7 +1962,7 @@ function updateCardStats() {
 }
 
 /* ── Unit Tab Filter ── */
-const UNIT_NAMES = {1:'第一單元',2:'第二單元',3:'第三單元',4:'第四單元',5:'第五單元',6:'第六單元',7:'第七單元',8:'第八單元',0:'有得3C',99:'🔢 數學練習',100:'📚 總複習'};
+const UNIT_NAMES = {1:'第一單元',2:'第二單元',3:'第三單元',4:'第四單元',5:'第五單元',6:'第六單元',7:'第七單元',8:'第八單元',0:'有得3C',99:'🔢 數學練習',100:'📚 總複習',40:'🎒 四年級期末考'};
 
 function switchUnit(n) {
   const cards = document.querySelectorAll('#unit-card-list .unit-card[data-unit]');
@@ -1937,7 +1976,7 @@ function switchUnit(n) {
     b.classList.toggle('active', parseInt(b.dataset.u) === n);
   });
   const label = UNIT_NAMES[n] || `第 ${n} 單元`;
-  document.getElementById('unit-sec-label').textContent = n === 100 ? label : `${label}　${count} 款遊戲`;
+  document.getElementById('unit-sec-label').textContent = n === 100 || n === 40 ? label : `${label}　${count} 款遊戲`;
   localStorage.setItem('xr_last_unit', n);
 }
 
@@ -1947,7 +1986,7 @@ function toggleHistory() {
   const sec=document.getElementById('history-section'),tog=document.getElementById('hist-toggle');
   if (!histShown){sec.style.display='none';tog.textContent='▾ 查看遊玩紀錄';return;}
   tog.textContent='▴ 收起紀錄';
-  const unit_lbl={review:'📚 總複習','review-weak':'🎯 弱點加強','review-poem':'🌸 詩詞','review-age':'🎂 年齡代稱','review-jie':'🎭 借代詞','review-cheng':'👪 稱謂','review-ti':'🎁 題辭',unit6:'📝 填空',unit6m:'🎮 連連看','unit7-ziyin':'🔊 字音','unit7-bianzi':'🔍 找錯字'};
+  const unit_lbl={review:'📚 總複習','review-weak':'🎯 弱點加強','review-poem':'🌸 詩詞','review-age':'🎂 年齡代稱','review-jie':'🎭 借代詞','review-cheng':'👪 稱謂','review-ti':'🎁 題辭','review-so':'🏮 四年級社會',unit6:'📝 填空',unit6m:'🎮 連連看','unit7-ziyin':'🔊 字音','unit7-bianzi':'🔍 找錯字'};
   sec.innerHTML=getRecords().length
     ?getRecords().slice(0,10).map(r=>`<div class="hist-item"><div>${r.date} ${unit_lbl[r.unit]||r.unit}</div><div class="hi-right">+${r.stars||0} ⭐</div></div>`).join('')
     :'<p style="text-align:center;color:#bbb;padding:12px">還沒有紀錄！</p>';
