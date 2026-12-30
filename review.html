@@ -38,9 +38,6 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
 .btn.alt{background:#dcecea;color:#1f6f6b}
 .snd{border:0;background:#dcecea;color:#1f6f6b;border-radius:12px;font-size:17px;padding:11px 16px;min-height:44px}
 .done{text-align:center}.done .big{font-size:44px;font-weight:bold;color:#1f6f6b;margin:8px 0}
-.trk h3{font-size:21px;margin-bottom:4px}.trk p{font-size:16px;color:#5d7674;margin-bottom:12px}
-.trk .len{display:inline-block;background:#dcefeb;color:#1f6f6b;border-radius:999px;padding:3px 12px;margin:0 8px 8px 0;font-size:17px}.trk audio{width:100%;margin-bottom:10px}.trk .dl{color:#1f6f6b;font-size:17px;display:inline-block;padding:10px 0}
-.trk details{font-size:17px;line-height:2}.trk summary{color:#1f6f6b;padding:8px 0;cursor:pointer}
 .speed{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;font-size:16px;color:#5d7674}
 .speed button{border:2px solid #c5dcda;background:#fff;border-radius:12px;padding:10px 16px;font-size:16px;color:#263b3a}
 .speed button.on{border-color:#1f6f6b;background:#dcecea;font-weight:bold}
@@ -74,6 +71,21 @@ h2{font-size:21px;margin:22px 0 10px}
 #rq{background:#eef6f5;border-radius:10px;padding:10px;margin:8px 0;font-size:16px;line-height:1.6}
 @media(min-width:1000px){.q{font-size:52px}.q.long{font-size:27px}.opt{font-size:40px;padding:28px 10px}.opts.one .opt{font-size:24px}.exp{font-size:23px}.exp h3{font-size:28px}header h1{font-size:26px}nav button{font-size:22px}}
 .fig{display:block;width:100%;max-width:360px;margin:0 auto 10px}.fig[viewBox^="0 0 6"]{max-width:620px}.tbl .fig{max-width:150px;margin:0 0 6px}
+main:has(.wide){max-width:1120px}
+.etop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.etop h2{margin-top:0}.etop .speed{margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tiles.rec{grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.tile{border:2px solid #d3e4e2;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;color:#263b3a;display:flex;flex-direction:column;gap:5px;min-width:0}
+.tile .tt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 6px;width:100%}.tile i{font-style:normal;font-size:15px;border-radius:8px;padding:2px 9px}.tile .s0{background:#ffe9b0;color:#5a4300}.tile .s1{background:#d3ebf7;color:#174a63}.tile .s2{background:#e4dff5;color:#41336f}
+.tile em{font-style:normal;font-size:15px;color:#1f6f6b;font-weight:bold;white-space:nowrap}.tile b{font-size:18px;line-height:1.35}.tile small{font-size:15px;color:#5d7674;line-height:1.5}.tile u{text-decoration:none;color:#1c7a45;font-weight:bold}
+.rec .tile{border-color:#9ccbc5;background:#f6fcfb}.tile.on{border-color:#1f6f6b;background:#dcecea}.tile.play .tt i::before{content:'▶ '}
+.erow{margin-bottom:14px}.erow h3{font-size:19px;margin-bottom:6px}.ehis{font-size:17px;line-height:1.9}.ehis summary{color:#1f6f6b;padding:8px 0;cursor:pointer}
+#eb{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:2px solid #1f6f6b;padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(31,111,107,.18)}#eb[hidden]{display:none}
+#eb .in{max-width:1088px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}#eb .el{grid-column:1/-1;max-height:42vh;overflow:auto;font-size:17px;line-height:1.9}#eb .et b{display:block;font-size:17px;line-height:1.35}#eb .et small{font-size:14px;color:#5d7674}#eb .ec{grid-column:1/-1;order:3}#eb audio{width:100%;height:44px;display:block}
+#eb .ea{display:flex;gap:8px;order:2}#eb .ea>*{border:0;background:#dcecea;color:#1f6f6b;border-radius:12px;font-size:16px;padding:10px 12px;text-decoration:none;white-space:nowrap}body.eon main{padding-bottom:190px}
+.pg{display:grid;gap:10px}.pr{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(31,111,107,.1);display:grid;gap:8px;align-items:center}.pr h3{font-size:19px;line-height:1.35}.pr p{font-size:15px;color:#5d7674;line-height:1.5}.pr .acts{gap:8px}.pr .btn{font-size:17px;padding:10px 14px;margin:0;border-radius:12px;white-space:nowrap}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.erow{display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center}.erow h3{margin:0}.pr{grid-template-columns:1fr auto}#eb .in{grid-template-columns:minmax(0,1fr) minmax(300px,1.4fr) auto}#eb .ec{grid-column:auto;order:0}body.eon main{padding-bottom:120px}}
+@media(min-width:1000px){.pg{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.tiles.rec{gap:8px}.rec .tile{padding:8px}.rec .tile b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -106,7 +118,7 @@ const KEY='xr_review_'+WHO;   // 每個帳號分開記
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const WK='xr_review_weak_'+WHO,BAK=KEY+'_bak';
 // 以前四年級的作答和私中存在同一份：搬到四年級自己的紀錄（先存好新的，才從舊的拿掉）
-const isG4=id=>/^[社語自]\|/.test(id);
+const isG4=id=>/^(?:[社語自]|四聽)\|/.test(id),isEar=id=>/^四?聽\|/.test(id);   // 聽|、四聽|：聽完一段音檔的紀錄，不是作答
 (function split(){const K='xr_review_@g4',raw=localStorage.getItem(K);let g;try{g=JSON.parse(raw||'{}')}catch(e){return}
   for(const k of Object.keys(localStorage)){if(!/^xr_review_/.test(k)||/^xr_review_(@g4|weak_|sync|voice)|_(bak|broken)$/.test(k))continue;
     const d=LS(k,null);if(!d||!Array.isArray(d.log)||!d.log.some(r=>isG4(r[1])))continue;
@@ -160,7 +172,7 @@ const missed=()=>{const L=[];for(let n=-1;n>-60&&day(n)>=first();n--){const s=S.
 // 每天練了什麼：從逐次作答紀錄算出來，包含所有主題。同一題同一天只算第一次作答
 const dOf=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const mine=id=>isG4(id)===G4;   // 這一題屬於現在這一區
-function daily(){const D={};for(const [t,id,ok,src] of S.log){if(t<1e12||!mine(id))continue;const m=D[dOf(t)]=D[dOf(t)]||{};if(!m[id])m[id]={ok:!!ok,no:0,src:src==='重練'?'每日':src};if(!ok)m[id].no++}return D}
+function daily(){const D={};for(const [t,id,ok,src] of S.log){if(t<1e12||!mine(id)||isEar(id))continue;const m=D[dOf(t)]=D[dOf(t)]||{};if(!m[id])m[id]={ok:!!ok,no:0,src:src==='重練'?'每日':src};if(!ok)m[id].no++}return D}
 const acc=m=>{const L=Object.values(m),r=L.filter(x=>x.ok).length;return {n:L.length,r,p:L.length?Math.round(r/L.length*100):0}};
 const SRC={每日:'每日 15 題',年齡:'年齡代稱',借代:'借代詞',問答:'親子問答',加強:'弱點加強'};
 function qa(id){const x=BY[id];if(x)return [x.t==='念'?esc(x.ask):mark(x),esc(x.t==='念'?x.ans:x.a)+`<div class="h">${esc(x.h||x.m)}</div>`];
@@ -191,7 +203,7 @@ function days(){
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d,s=S.days[d];if(G4&&!LOG[d])return;LOG[d]&&(G4||PARENT||s&&s.done||d<t||Object.values(LOG[d]).some(r=>r.src!=='每日'))?dayView(d):openDay(d)});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const d=new Date(y,m-1+ +b.dataset.go,1);mon=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');days()});
 }
-const logText=()=>{const w={},N=S.log.filter(r=>mine(r[1]));if(!G4)for(const k in S.items)w[k]=0;for(const [,id,ok] of N)w[id]=(w[id]||0)+(ok?0:1);const k=Object.keys(w);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,i)=>a+Math.max(w[i],S.items[i]?S.items[i].w:0),0)} 次，逐次作答紀錄 ${N.length} 筆。題目更新後，這些紀錄會保留。`};
+const logText=()=>{const w={},N=S.log.filter(r=>mine(r[1])&&!isEar(r[1]));if(!G4)for(const k in S.items)w[k]=0;for(const [,id,ok] of N)w[id]=(w[id]||0)+(ok?0:1);const k=Object.keys(w);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,i)=>a+Math.max(w[i],S.items[i]?S.items[i].w:0),0)} 次，逐次作答紀錄 ${N.length} 筆。題目更新後，這些紀錄會保留。`};
 function backup(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:APP,ver:1,saved:day(),data:S,weak:LS(WK,{})})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=(G4?'四年級紀錄_':'總複習紀錄_')+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 // 讀取備份是「合併」，不會蓋掉這台裝置上的紀錄
 function mergeWeak(w){const n=LS(WK,{});for(const k in w||{})if(!n[k]||w[k].date>n[k].date)n[k]=w[k];localStorage.setItem(WK,JSON.stringify(n))}
@@ -224,7 +236,7 @@ async function syncNow(){
       if(cur){m='做完這一組後會繼續同步。';break}   // 正在作答時不合併，避免題目跳掉
       merge(j.data);mergeWeak(j.weak);CF.rev=j.rev;localStorage.setItem(SY,JSON.stringify(CF));changed=true}
   }catch(e){m='現在連不上，紀錄都在這台裝置上，有網路時會再同步。'}
-  syBusy=false;if(changed&&$('lg'))days();syShow(m);
+  syBusy=false;if(changed&&$('lg'))days();if(changed)ePaint();syShow(m);
 }
 function syForm(){
   app.innerHTML=`<h2 style="margin-top:0">雲端同步</h2><div class="card"><p class="note">把 Google Apps Script 的網址和代碼貼在這裡，只會存在這台裝置。</p>
@@ -292,21 +304,60 @@ async function push(){if(G4)return;   // 四年級的星星和紀錄不傳到登
   const n=localStorage.getItem('xr_name');if(!n||localStorage.getItem('xr_bday')==='guest')return;
   try{await fetch(`${FB_URL}/accounts/${encodeURIComponent(n)}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:stars(),records:LS('xr_records',[]),mistakes:LS('xr_mistakes',{}),cooldowns:LS('xr_cooldowns',{}),updated:Date.now()})})}catch(e){}
 }
-// ── 耳朵聽 ──
-let rate=1;
+// ── 耳朵聽：一個主題一排，早上／洗澡／睡前往右排；播放器固定在最下面 ──
+let rate=1,E={i:-1,one:false,heard:{},done:false,at:0,wall:0};   // E：正在播的那一段；heard：每段實際聽到的秒數
+const ear=new Audio();ear.controls=true;ear.preload='none';
+const eb=document.createElement('div');eb.id='eb';eb.hidden=true;eb.innerHTML='<div class="in"><div class="el" hidden></div><div class="et"></div><div class="ec"></div><div class="ea"><button type="button">看內容</button><a>下載</a></div></div>';eb.querySelector('.ec').append(ear);document.body.append(eb);
+const EP=G4?'四聽|':'聽|',AT=()=>[...PTRACKS,...(G4?[]:TRACKS)],eid=t=>EP+t.file.replace('.mp3','');
+const enx=i=>{const n=i<PTRACKS.length?PTRACKS[i].next:i+1;return n&&AT()[n]?n:0},esec=i=>typeof ALEN==='undefined'?0:ALEN[AT()[i].file]||0,emi=s=>Math.max(1,Math.round(s/60/rate));
+const slot=i=>{const n=AT()[i].name;return ['早上','洗澡','睡前'].find(k=>n.startsWith(k))||(esec(i)<480?'早上':'洗澡')};   // 字音國字那幾段：短的早上聽，長的洗澡聽
+const epart=t=>t.name.includes('・')?t.name.split('・'):['',t.name];
+const eth=i=>i<PTRACKS.length?TN(PTRACKS[i].t):'字音國字';
+const eraw=i=>i<PTRACKS.length?(PTRACKS[i].lines||POEMS.filter(PTRACKS[i].pick)):REVIEW.filter(AT()[i].pick);
+// 聽過幾次、最後一次是哪天；before：只算那一天以前的
+function eStat(before){const m={};for(const [t,id] of S.log){if(!isEar(id)||!id.startsWith(EP))continue;const d=dOf(t);if(before&&d>=before)continue;const r=m[id]=m[id]||{n:0,last:''};r.n++;if(d>r.last)r.last=d}return m}
+// 今天建議聽：沒聽過的先聽，再來是最久沒聽的；差不多時挑最近兩週錯比較多的。只看昨天以前的紀錄，所以同一天不會變來變去
+function ePick(){const t=day(),m=eStat(t),from=day(-14),W={};
+  for(const [ms,id,ok] of S.log){const d=dOf(ms);if(d>=t||d<from)continue;const r=W[id]=W[id]||[0,0];r[0]++;if(!ok)r[1]++}
+  const sc=AT().map((x,i)=>{const L=x.lines?POEMS.filter(p=>(PGROUPS.find(g=>g.id===p.g)||{}).t===x.t):eraw(i),r=m[eid(x)];let n=0,w=0;for(const p of L){const a=W[p.key||p.id];if(a){n+=a[0];w+=a[1]}}
+    const gap=r?Math.min(30,Math.round((Date.parse(t)-Date.parse(r.last))/864e5)):30;return gap-(r?Math.min(r.n,5)*2:0)+(n?w/n*10:0)});
+  return ['早上','洗澡','睡前'].map(k=>AT().map((_,i)=>i).filter(i=>slot(i)===k).sort((a,b)=>sc[b]-sc[a]||a-b)[0]).filter(i=>i!==undefined)}
 function listen(){
-  cur=null;app.innerHTML=(VOICES.length<2?'':`<div class="speed">聲音 ${VOICES.map(v=>`<button data-v="${v.id}" class="${v.id===voice?'on':''}">${v.name}（${v.kind}）</button>`).join('')}</div>`)+`<p class="note">播放後可以鎖定螢幕繼續聽。先按「下載」，沒有網路也能聽。睡前那段播完就停，不會接下一段。</p>
-  <div class="speed" id="spd">速度 ${[0.8,1,1.2].map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r===1?'正常':r===0.8?'慢':'快'}</button>`).join('')}</div>`+
-  PTRACKS.map((t,i)=>{const L=t.lines||POEMS.filter(t.pick),sl=!t.lines&&L[0].full,T=TN(t.t);return `${i&&PTRACKS[i-1].t===t.t?'':`<h2>${T}：早上、洗澡、睡前</h2>`}<div class="card trk"><h3>${t.name}</h3><p>${L.length} ${t.lines?'個':sl?'首':'題'}　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="${T}_${t.name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>t.lines?`${k+1}. ${esc(x)}`:`${k+1}. ${esc(sl?x.title+'（'+x.by+'）　'+x.full:x.text)}　<b>${full(x.a)}</b>`).join('<br>')}</details></div>`}).join('')+(G4?'':'<h2>字音、國字與常識</h2>')+
-  (G4?[]:TRACKS).map((t,i)=>{const L=REVIEW.filter(t.pick);return `<div class="card trk"><h3>${i+1}. ${t.name}</h3><p>${L.length} 題　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="總複習${i+1}_${t.name}_${VOICES.find(v=>v.id===voice).name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>`${k+1}. ${x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>'}`).join('<br>')}</details></div>`}).join('');
-  const A=[...app.querySelectorAll('audio')],F=[...PTRACKS,...(G4?[]:TRACKS)],nx=i=>{const n=i<PTRACKS.length?PTRACKS[i].next:i+1;return n&&A[n]?n:0},sec=i=>typeof ALEN==='undefined'?0:ALEN[F[i].file]||0,mi=s=>Math.max(1,Math.round(s/60/rate));
-  // 每段標出時間；會自動接下一段的，另外標從這段連播到最後的總長
-  const lens=()=>A.forEach((a,i)=>{let s=sec(i),n=i,k=1;while(n=nx(n)){s+=sec(n);k++}const c=a.closest('.trk');c.querySelectorAll('.len').forEach(e=>e.remove());if(sec(i))c.querySelector('h3').insertAdjacentHTML('afterend',`<span class="len">約 ${mi(sec(i))} 分鐘</span>`+(k>1?`<span class="len">自動連播 ${k} 段，共約 ${mi(s)} 分鐘</span>`:''))});lens();
-  A.forEach((a,i)=>{a.onplay=()=>{player.pause();A.forEach(b=>b!==a&&b.pause());a.playbackRate=rate;if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:[...PTRACKS,...TRACKS][i].name,artist:'總複習'})};
-    a.onended=()=>{const n=nx(i);if(n)A[n].play()}});   // 睡前那段播完就停
+  cur=null;const T=AT(),R=ePick(),G=[];T.forEach((t,i)=>{const n=eth(i),g=G.find(x=>x[0]===n);g?g[1].push(i):G.push([n,[i]])});
+  const tile=(i,one)=>{const [a,b]=epart(T[i]),k=one?slot(i):a;return `<button class="tile" data-i="${i}" ${one?'data-one="1"':''}><span class="tt"><i class="s${['早上','洗澡','睡前'].indexOf(slot(i))}">${k||'常識'}</i><em></em></span><b>${one?`${eth(i)}・${b}`:b}</b><small></small></button>`};
+  app.innerHTML=`<div class="wide" id="ears">`+(VOICES.length<2?'':`<div class="speed">聲音 ${VOICES.map(v=>`<button data-v="${v.id}" class="${v.id===voice?'on':''}">${v.name}（${v.kind}）</button>`).join('')}</div>`)+
+  `<div class="etop"><h2>今天建議聽</h2><div class="speed" id="spd">速度 ${[0.8,1,1.2].map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r===1?'正常':r===0.8?'慢':'快'}</button>`).join('')}</div></div>
+  <div class="tiles rec">${R.map(i=>tile(i,1)).join('')}</div><p class="note">沒聽過和最久沒聽的先聽，每段播完就停。</p>
+  <h2>全部音檔</h2>${G.map(([n,L])=>`<section class="erow"><h3>${n}</h3><div class="tiles">${L.map(i=>tile(i)).join('')}</div></section>`).join('')}
+  <p class="note">點一格就播放，播放時可以鎖定螢幕。聽超過八成算一次；下載到別的播放器聽，不會算進來。${PARENT?'家長裝置播放不計次數。':''}</p><details class="ehis"><summary>最近兩週聽了什麼</summary><div id="eh"></div></details></div>`;
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,one=!!b.dataset.one;if(i===E.i){E.one=one;ear.paused?ear.play().catch(()=>{}):ear.pause();ePaint()}else ePlay(i,one)});
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{voice=b.dataset.v;localStorage.setItem('xr_review_voice',voice);listen();play(REVIEW[1].id)});   // 換聲音時念一個詞試聽
-  app.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;app.querySelectorAll('#spd button').forEach(c=>c.classList.toggle('on',c===b));A.forEach(a=>a.playbackRate=rate);lens()});
+  app.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;eTick();ear.defaultPlaybackRate=ear.playbackRate=rate;app.querySelectorAll('#spd button').forEach(c=>c.classList.toggle('on',c===b));ePaint()});
+  ePaint();
 }
+// 更新時間、次數和播放中的標示（不重畫整頁）
+function ePaint(){if(!$('ears'))return;const m=eStat(),t=day(),T=AT();eb.hidden=E.i<0;document.body.classList.toggle('eon',E.i>=0);
+  app.querySelectorAll('.tile').forEach(b=>{const i=+b.dataset.i,one=!!b.dataset.one,r=m[eid(T[i])];let s=esec(i),n=i,k=1;if(!one)while(n=enx(n)){s+=esec(n);k++}
+    b.querySelector('em').textContent=esec(i)?`${emi(esec(i))} 分鐘`:'';
+    b.querySelector('small').innerHTML=(r?`聽過 ${r.n} 次・${r.last===t?'<u>今天 ✓</u>':md(r.last)}`:'還沒聽過')+(k>1?`<br>連播共 ${emi(s)} 分鐘`:'');
+    b.classList.toggle('on',i===E.i&&one===E.one);b.classList.toggle('play',i===E.i&&one===E.one&&!ear.paused)});
+  const D={};for(const [ms,id] of S.log)if(isEar(id)&&id.startsWith(EP)&&dOf(ms)>day(-14)){const x=D[dOf(ms)]=D[dOf(ms)]||{};x[id]=(x[id]||0)+1}
+  $('eh').innerHTML=Object.keys(D).sort().reverse().map(d=>`<div><b>${md(d)}</b>　${Object.entries(D[d]).map(([id,n])=>{const i=T.findIndex(x=>eid(x)===id);return i<0?'':eth(i)+'・'+T[i].name.replace('・',' ')+(n>1?` ×${n}`:'')}).filter(Boolean).join('、')}</div>`).join('')||'還沒有紀錄。'}
+function ePlay(i,one){const t=AT()[i];eTick();player.pause();E.i=i;E.one=one;E.done=false;E.heard[t.file]=0;ear.src=dir()+t.file;ear.defaultPlaybackRate=ear.playbackRate=rate;E.at=0;E.wall=Date.now();ear.play().catch(()=>{});
+  const L=eraw(i),q=x=>t.lines?esc(x):i<PTRACKS.length?esc((x.title?x.title+'（'+x.by+'）　':'')+(x.full||x.text))+'　<b>'+full(x.a)+'</b>':x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>';
+  eb.querySelector('.et').innerHTML=`<b>${eth(i)}・${t.name.replace('・',' ')}</b><small>${t.how}</small>`;const l=eb.querySelector('.el');l.innerHTML=L.map((x,k)=>`${k+1}. ${q(x)}`).join('<br>');l.scrollTop=0;
+  const a=eb.querySelector('a');a.href=ear.src;a.download=`${eth(i)}_${t.name}.mp3`;
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:eth(i)});ePaint()}
+eb.querySelector('button').onclick=e=>{const l=eb.querySelector('.el');l.hidden=!l.hidden;e.target.textContent=l.hidden?'看內容':'收起內容'};
+// 只算真的播出來的時間：往後跳過的不算；鎖定螢幕時更新變慢也算得到
+function eTick(){if(E.i<0)return;const f=AT()[E.i].file,c=ear.currentTime,now=Date.now(),d=c-E.at,w=(now-E.wall)/1000*(ear.playbackRate||1);
+  if(d>0&&d<=w+1.5)E.heard[f]=(E.heard[f]||0)+d;E.at=c;E.wall=now;
+  const len=esec(E.i)||ear.duration;if(!E.done&&len&&E.heard[f]>=len*.8){E.done=true;E.heard[f]=0;if(!PARENT)note(eid(AT()[E.i]),1,'聽');ePaint()}}
+ear.ontimeupdate=eTick;
+ear.onplay=()=>{player.pause();ear.playbackRate=rate;E.at=ear.currentTime;E.wall=Date.now();if(E.done&&E.at<5){E.done=false;E.heard[AT()[E.i].file]=0}ePaint()};
+ear.onpause=()=>{eTick();ePaint()};
+ear.onseeking=()=>{E.at=ear.currentTime;E.wall=Date.now();if(E.done&&E.at<5){E.done=false;E.heard[AT()[E.i].file]=0}};
+ear.onended=()=>{eTick();const n=E.one?0:enx(E.i);if(n)ePlay(n,false);else ePaint()};   // 睡前和「今天建議聽」播完就停
 // ── 最常錯 ──
 function hot(){
   cur=null;const L=REVIEW.filter(x=>st(x.id).lv<3).sort((a,b)=>(st(b.id).w*2+b.n)-(st(a.id).w*2+a.n)||b.recent-a.recent).slice(0,30);
@@ -383,8 +434,8 @@ const TOPICS=G4?{so:'社會',gy:'國語',zi:'自然'}:{poem:'詩詞',age:'年齡
 const pv=x=>(x.fig||'')+x.q.split('|').map(c=>c[0]==='*'?c.slice(1).replace(/^([^，。]+)/,'<b>$1</b>'):c).join('');
 function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題社語自]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
 function poem(t){cur=null;const w=LS(WK,{}),m=pStat();
-  app.innerHTML=`<div class="speed">${Object.keys(TOPICS).map(k=>`<button class="${k===(t||'poem')?'on':''}" onclick="go('${k}')">${TOPICS[k]}</button>`).join('')}</div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p>`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
-    return `<div class="card"><h3>${g.name}</h3><p class="note" style="margin:4px 0 12px">${g.how}<br>共 ${L.length} 題，目前會 ${ok} 題${r?`，上次答對 ${r.right} / ${r.total}`:''}</p><div class="acts"><button class="btn alt" onclick="pIntro(${i})">先看一遍</button><button class="btn" onclick="pStart(${i})">開始練習</button></div></div>`}).join('')+'<button class="btn alt" onclick="go(\'listen\')">用耳朵聽：早上、洗澡、睡前</button>'}
+  app.innerHTML=`<div class="wide"></div><div class="speed">${Object.keys(TOPICS).map(k=>`<button class="${k===(t||'poem')?'on':''}" onclick="go('${k}')">${TOPICS[k]}</button>`).join('')}</div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p><div class="pg">`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
+    return `<div class="pr"><div><h3>${g.name}</h3><p>${g.how}<br>共 ${L.length} 題，目前會 ${ok} 題${r?`，上次答對 ${r.right} / ${r.total}`:''}</p></div><div class="acts"><button class="btn alt" onclick="pIntro(${i})">先看一遍</button><button class="btn" onclick="pStart(${i})">開始練習</button></div></div>`}).join('')+'</div><button class="btn alt" onclick="go(\'listen\')">用耳朵聽：早上、洗澡、睡前</button>'}
 function pIntro(i){cur=null;const g=PGROUPS[i];
   app.innerHTML=`<h2 style="margin-top:0">${g.name}</h2><p class="note">${g.t?g.id==='jie2'?'標色的是借代詞。':'':'標色的是線索。'}點一列可以聽。</p><div class="card"><table class="tbl">${POEMS.filter(x=>x.g===g.id).sort((a,b)=>[...SEASONS,...FESTS].indexOf(a.a)-[...SEASONS,...FESTS].indexOf(b.a)).map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}${x.by?`<div class="h">${x.by}〈${x.title}〉</div>`:''}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div><button class="btn" onclick="pStart(${i})">開始練習</button><button class="btn alt" onclick="go('${g.t||'poem'}')">回上一頁</button>`;scrollTo(0,0)}
 function pStart(i){const g=PGROUPS[i],m=pStat(),sc=x=>{const r=m[x.key];return (!r?6:!r.run?10:Math.min(r.w,3)-r.run*2)+Math.random()*3};
@@ -410,7 +461,7 @@ function pEnd(){cur=null;const k='poem-'+P.g.id,w=LS(WK,{}),pay=!w[k]||w[k].date
   const no=[...new Set(P.q.slice(P.total))];
   app.innerHTML=`<div class="card done"><div class="note">${TN(P.g.t)}：${P.g.name}</div><div class="big">答對 ${P.right} / ${P.total}</div><p class="note">${!P.q[0].by?'':`${P.g.t?'借代詞':'線索'}找對 ${P.clue} / ${P.total}<br>`}${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="pStart(${P.i})">再練一次</button><button class="btn alt" onclick="go('${P.g.t||'poem'}')">回上一頁</button></div>`+(no.length?`<h2>答錯的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div>`:'');scrollTo(0,0)}
 const M=G4?{today:days,listen,poem:()=>poem('so'),so:()=>poem('so'),gy:()=>poem('gy'),zi:()=>poem('zi')}:{today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),hot,more};
-function go(m){if(!M[m])m=G4?'so':'today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
+function go(m){if(!M[m])m=G4?'so':'today';player.pause();if(m!=='listen'){ear.pause();eb.hidden=true;document.body.classList.remove('eon')}history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ── 回報 ──
