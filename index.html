@@ -1264,6 +1264,18 @@ body { font-family:"標楷體","DFKai-SB",serif; background:#f0f4ff; color:#333;
       </div>
     </div>
   </a>
+  <a class="unit-card" href="review.html?g4#zi" data-unit="40">
+    <div class="card-left">
+      <div class="unit-emoji ue-teal">💡</div>
+      <div class="unit-title">自然期末考</div>
+    </div>
+    <div class="card-right">
+      <div class="card-info">
+        <div class="unit-desc">第三、四單元：光和能源、電路好好玩</div>
+        <div class="unit-tags"><span class="tag tg-blue">四上自然</span><span class="tag tg-gold">⭐ 得星星</span></div>
+      </div>
+    </div>
+  </a>
   <a class="unit-card" href="review.html?g4#listen" data-unit="40">
     <div class="card-left">
       <div class="unit-emoji ue-teal">🎧</div>
@@ -1271,8 +1283,8 @@ body { font-family:"標楷體","DFKai-SB",serif; background:#f0f4ff; color:#333;
     </div>
     <div class="card-right">
       <div class="card-info">
-        <div class="unit-desc">社會和國語：早上、洗澡、睡前</div>
-        <div class="unit-tags"><span class="tag tg-blue">社會、國語</span><span class="tag tg-gold">⭐ 得星星</span></div>
+        <div class="unit-desc">社會、國語和自然：早上、洗澡、睡前</div>
+        <div class="unit-tags"><span class="tag tg-blue">三科音檔</span><span class="tag tg-gold">⭐ 得星星</span></div>
       </div>
     </div>
   </a>
@@ -1998,7 +2010,7 @@ function toggleHistory() {
   const sec=document.getElementById('history-section'),tog=document.getElementById('hist-toggle');
   if (!histShown){sec.style.display='none';tog.textContent='▾ 查看遊玩紀錄';return;}
   tog.textContent='▴ 收起紀錄';
-  const unit_lbl={review:'📚 總複習','review-weak':'🎯 弱點加強','review-poem':'🌸 詩詞','review-age':'🎂 年齡代稱','review-jie':'🎭 借代詞','review-cheng':'👪 稱謂','review-ti':'🎁 題辭','review-so':'🏮 四年級社會','review-gy':'📖 四年級國語',unit6:'📝 填空',unit6m:'🎮 連連看','unit7-ziyin':'🔊 字音','unit7-bianzi':'🔍 找錯字'};
+  const unit_lbl={review:'📚 總複習','review-weak':'🎯 弱點加強','review-poem':'🌸 詩詞','review-age':'🎂 年齡代稱','review-jie':'🎭 借代詞','review-cheng':'👪 稱謂','review-ti':'🎁 題辭','review-so':'🏮 四年級社會','review-gy':'📖 四年級國語','review-zi':'💡 四年級自然',unit6:'📝 填空',unit6m:'🎮 連連看','unit7-ziyin':'🔊 字音','unit7-bianzi':'🔍 找錯字'};
   sec.innerHTML=getRecords().length
     ?getRecords().slice(0,10).map(r=>`<div class="hist-item"><div>${r.date} ${unit_lbl[r.unit]||r.unit}</div><div class="hi-right">+${r.stars||0} ⭐</div></div>`).join('')
     :'<p style="text-align:center;color:#bbb;padding:12px">還沒有紀錄！</p>';
