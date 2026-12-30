@@ -36,3 +36,6 @@ console.log(`✅ GAME_LABELS 語法檢查通過（${total} 個檔案）`);
 
 // 總複習題目編號檢查：避免改題目時弄斷學生的學習紀錄
 require('./check-review-ids.js');
+
+// 每一頁都要能回首頁
+require('./check-home-link.js');
