@@ -90,17 +90,25 @@ h2{font-size:21px;margin:22px 0 10px}
 <script src="title-data.js"></script>
 <script src="gift-data.js"></script>
 <script src="social-data.js"></script>
+<script src="cn4-data.js"></script>
 <script>
-const G4=/[?&]g4\b/.test(location.search);   // review.html?g4：四年級區。作答存在同一份紀錄（雲端一起備份），統計分開算
+const G4=/[?&]g4\b/.test(location.search);   // review.html?g4：四年級區。和私中是不同的學生：紀錄、星星、備份、雲端同步全部分開
 const GAME_ID='review',GAME_SOURCE=G4?'四年級':'總複習',FB_URL='https://xinru-class-default-rtdb.firebaseio.com',SIZE=15;
 const $=id=>document.getElementById(id),app=$('app');
 const BY=Object.fromEntries(REVIEW.map(x=>[x.id,x]));
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const SY='xr_review_sync';let CF=LS(SY,null);   // 雲端同步設定 {url,code,mode,key,rev,at}，只存在這台裝置
-const PARENT=!!CF&&CF.mode==='parent',WHO=PARENT?'parent':localStorage.getItem('xr_name')||'guest';   // 家長裝置用獨立的紀錄，不和自己的帳號混在一起
+const SY=G4?'xr_review_sync_g4':'xr_review_sync',ST=G4?'xr_g4_stars':'xr_stars',RC=G4?'xr_g4_records':'xr_records',APP=G4?'xr_review_g4':'xr_review';let CF=LS(SY,null);   // 雲端同步設定 {url,code,mode,key,rev,at}，只存在這台裝置
+const PARENT=!!CF&&CF.mode==='parent',who=m=>(G4?'@g4':'')+(m==='parent'?'parent':G4?'':localStorage.getItem('xr_name')||'guest'),WHO=who(PARENT?'parent':'');   // 家長裝置用獨立的紀錄，不和自己的帳號混在一起
 const KEY='xr_review_'+WHO;   // 每個帳號分開記
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const WK='xr_review_weak_'+WHO,BAK=KEY+'_bak';
+// 以前四年級的作答和私中存在同一份：搬到四年級自己的紀錄（先存好新的，才從舊的拿掉）
+const isG4=id=>/^[社語]\|/.test(id);
+(function split(){const K='xr_review_@g4',raw=localStorage.getItem(K);let g;try{g=JSON.parse(raw||'{}')}catch(e){return}
+  for(const k of Object.keys(localStorage)){if(!/^xr_review_/.test(k)||/^xr_review_(@g4|weak_|sync|voice)|_(bak|broken)$/.test(k))continue;
+    const d=LS(k,null);if(!d||!Array.isArray(d.log)||!d.log.some(r=>isG4(r[1])))continue;
+    g.log=g.log||[];const seen=new Set(g.log.map(r=>r[0]+r[1]));g.log.push(...d.log.filter(r=>isG4(r[1])&&!seen.has(r[0]+r[1])));g.log.sort((a,b)=>a[0]-b[0]);
+    localStorage.setItem(K,JSON.stringify(g));d.log=d.log.filter(r=>!isG4(r[1]));localStorage.setItem(k,JSON.stringify(d))}})();
 // 讀取紀錄：正本壞掉時改用備份，壞掉的內容另外留著，不會從零開始
 function loadAll(){const raw=localStorage.getItem(KEY);if(!raw)return LS(BAK,{}).data||{};
   try{const d=JSON.parse(raw);if(d&&typeof d==='object')return d}catch(e){}
@@ -115,13 +123,13 @@ for(const [a,b] of Object.entries(MOVED)){if(!b||!BY[b])continue;   // 題目改
   if(S.items[a]){const o=S.items[a],n=S.items[b];S.items[b]={...later(n,o),w:(n?n.w:0)+o.w};delete S.items[a]}
   for(const s of Object.values(S.days))s.q=s.q.map(id=>id===a?b:id);
   for(const r of S.log)if(r[1]===a)r[1]=b}
-if(Object.keys(S.items).length){save();if(LS(BAK,{}).date!==day())localStorage.setItem(BAK,JSON.stringify({date:day(),data:S}))}   // 每天第一次打開時留一份備份
+if(Object.keys(S.items).length||S.log.length){save();if(LS(BAK,{}).date!==day())localStorage.setItem(BAK,JSON.stringify({date:day(),data:S}))}   // 每天第一次打開時留一份備份
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   // 請瀏覽器不要自動清掉
 const note=(id,ok,src)=>{S.log.push([Date.now(),id,ok?1:0,src]);save();syncSoon()};
 const st=id=>S.items[id]||{lv:0,due:'',w:0,last:''};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const stars=()=>parseInt(localStorage.getItem('xr_stars')||'0');
+const stars=()=>parseInt(localStorage.getItem(ST)||'0');
 const mark=x=>x.t==='念'?esc(x.q):esc(x.q).replace(/「(.*?)」/,'<b>$1</b>');
 const passed=()=>REVIEW.filter(x=>st(x.id).lv>=3).length;
 const player=new Audio();
@@ -148,7 +156,7 @@ const got=s=>Math.min(s.pos,s.total),pct=s=>Math.round(s.right/s.total*100);
 const missed=()=>{const L=[];for(let n=-1;n>-60&&day(n)>=first();n--){const s=S.days[day(n)];if(!s||!s.done)L.push(day(n))}return L};
 // 每天練了什麼：從逐次作答紀錄算出來，包含所有主題。同一題同一天只算第一次作答
 const dOf=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const mine=id=>id.startsWith('社|')===G4;   // 這一題屬於現在這一區
+const mine=id=>isG4(id)===G4;   // 這一題屬於現在這一區
 function daily(){const D={};for(const [t,id,ok,src] of S.log){if(t<1e12||!mine(id))continue;const m=D[dOf(t)]=D[dOf(t)]||{};if(!m[id])m[id]={ok:!!ok,no:0,src:src==='重練'?'每日':src};if(!ok)m[id].no++}return D}
 const acc=m=>{const L=Object.values(m),r=L.filter(x=>x.ok).length;return {n:L.length,r,p:L.length?Math.round(r/L.length*100):0}};
 const SRC={每日:'每日 15 題',年齡:'年齡代稱',借代:'借代詞',問答:'親子問答',加強:'弱點加強'};
@@ -174,14 +182,14 @@ function days(){
   <div class="card"><div class="mon"><button aria-label="上個月" data-go="-1" ${mon<=lo.slice(0,7)?'disabled':''}>◀</button><span>${y} 年 ${m} 月</span><button aria-label="下個月" data-go="1" ${mon>=last.slice(0,7)?'disabled':''}>▶</button></div>
   <div class="cal">${[...'日一二三四五六'].map(w=>`<div class="wd">${w}</div>`).join('')}${'<div></div>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(i+1)).join('')}</div></div>
   <div class="card"><h3 style="margin-bottom:10px">全部練習</h3><div class="sum"><div><b>${act}</b>練習天數</div><div><b>${all.n?all.p+'%':'—'}</b>正確率</div><div><b>${all.n}</b>作答題數</div></div></div>
-  ${G4?'<p class="note">「練○題」是那天練習的題數，點日期可以看答錯的題目。私中總複習的紀錄另外計算。</p>':`<div class="card"><h3 style="margin-bottom:10px">每日 15 題</h3><div class="sum"><div><b>${D.length}</b>完成天數</div><div><b>${n?Math.round(D.reduce((a,s)=>a+s.right,0)/n*100)+'%':'—'}</b>平均正確率</div><div><b>${passed()}/${REVIEW.length}</b>過關題數</div></div></div>
+  ${G4?'<p class="note">「練○題」是那天練習的題數，點日期可以看答錯的題目。</p>':`<div class="card"><h3 style="margin-bottom:10px">每日 15 題</h3><div class="sum"><div><b>${D.length}</b>完成天數</div><div><b>${n?Math.round(D.reduce((a,s)=>a+s.right,0)/n*100)+'%':'—'}</b>平均正確率</div><div><b>${passed()}/${REVIEW.length}</b>過關題數</div></div></div>
   <p class="note">點日期就能做那一天的 15 題。沒空的日子可以之後補做，時間多時可以先做後面 ${AHEAD} 天。綠色的百分比是每日 15 題的正確率；「練○題」是那天練了其他主題。點有練習的日期，可以看答錯的題目。</p>`}
   <div class="card"><h3>學習紀錄</h3><p class="note" style="margin:6px 0 12px" id="lg">${logText()}</p><p class="note" id="sy">${syText()}</p><div class="acts" style="margin-bottom:12px">${syOn()?'<button class="btn alt" onclick="syncNow()">立刻同步</button>':''}<button class="btn alt" onclick="syForm()">雲端同步設定</button></div><div class="acts"><button class="btn alt" onclick="backup()">存一份備份</button><button class="btn alt" onclick="$('imp').click()">讀取備份</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="restore(this.files[0])"></div>`;
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d,s=S.days[d];if(G4&&!LOG[d])return;LOG[d]&&(G4||PARENT||s&&s.done||d<t||Object.values(LOG[d]).some(r=>r.src!=='每日'))?dayView(d):openDay(d)});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const d=new Date(y,m-1+ +b.dataset.go,1);mon=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');days()});
 }
 const logText=()=>{const w={},N=S.log.filter(r=>mine(r[1]));if(!G4)for(const k in S.items)w[k]=0;for(const [,id,ok] of N)w[id]=(w[id]||0)+(ok?0:1);const k=Object.keys(w);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,i)=>a+Math.max(w[i],S.items[i]?S.items[i].w:0),0)} 次，逐次作答紀錄 ${N.length} 筆。題目更新後，這些紀錄會保留。`};
-function backup(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'xr_review',ver:1,saved:day(),data:S,weak:LS(WK,{})})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='總複習紀錄_'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function backup(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:APP,ver:1,saved:day(),data:S,weak:LS(WK,{})})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=(G4?'四年級紀錄_':'總複習紀錄_')+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 // 讀取備份是「合併」，不會蓋掉這台裝置上的紀錄
 function mergeWeak(w){const n=LS(WK,{});for(const k in w||{})if(!n[k]||w[k].date>n[k].date)n[k]=w[k];localStorage.setItem(WK,JSON.stringify(n))}
 function merge(d){
@@ -191,8 +199,8 @@ function merge(d){
   const seen=new Set(S.log.map(r=>r[0]+r[1]));for(const r of d.log||[]){const x=[r[0],mv(r[1]),r[2],r[3]];if(!seen.has(x[0]+x[1]))S.log.push(x)}
   S.log.sort((a,b)=>a[0]-b[0]);save();
 }
-async function restore(f){if(!f)return;let m;try{const j=JSON.parse(await f.text());if(j.app!=='xr_review'||!j.data||typeof j.data.items!=='object')throw 0;
-    merge(j.data);mergeWeak(j.weak);m='備份已合併。';syncNow()}catch(e){m='這個檔案不是總複習的備份，紀錄沒有變動。'}
+async function restore(f){if(!f)return;let m;try{const j=JSON.parse(await f.text());if(j.app!==APP||!j.data||typeof j.data.items!=='object')throw 0;
+    merge(j.data);mergeWeak(j.weak);m='備份已合併。';syncNow()}catch(e){m='這個檔案不是'+(G4?'四年級':'總複習')+'的備份，紀錄沒有變動。'}
   mon=null;days();$('lg').textContent=m+logText()}
 function openDay(d){if(PARENT&&!(S.days[d]&&S.days[d].done)){const s=S.days[d];$('lg').textContent=md(d)+(s&&s.pos?` 做到 ${got(s)} / ${s.total}，目前答對 ${s.right} 題。`:' 還沒做。')+'家長裝置只能看，不能代做。';$('lg').scrollIntoView({behavior:'smooth',block:'center'});return}S.sel=d;today()}
 // ── 雲端同步：存進家長自己的 Google Drive。網址和代碼只存在裝置上，不寫在網站裡 ──
@@ -209,6 +217,7 @@ async function syncNow(){
       const r=await fetch(CF.url,{method:'POST',credentials:'omit',keepalive:new Blob([body]).size<60000,headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:AbortSignal.timeout?AbortSignal.timeout(40000):undefined}),j=await r.json();
       if(j.ok){CF.rev=j.rev;CF.at=Date.now();localStorage.setItem(SY,JSON.stringify(CF));if(S.log.length>n)syncSoon();break}
       if(j.err!=='rev'){m=ERR[j.err]||ERR.server;break}
+      const L=j.data.log||[];if(G4?L.some(r=>!mine(r[1]))||Object.keys(j.data.items||{}).length:L.length&&!L.some(r=>mine(r[1]))){m='這組網址和代碼是'+(G4?'私中總複習':'四年級')+'的，沒有同步，請換成'+(G4?'四年級':'私中總複習')+'的。';break}   // 避免兩個人的紀錄混在一起
       if(cur){m='做完這一組後會繼續同步。';break}   // 正在作答時不合併，避免題目跳掉
       merge(j.data);mergeWeak(j.weak);CF.rev=j.rev;localStorage.setItem(SY,JSON.stringify(CF));changed=true}
   }catch(e){m='現在連不上，紀錄都在這台裝置上，有網路時會再同步。'}
@@ -223,7 +232,7 @@ function syForm(){
 function sySave(mode){const url=$('su').value.trim(),code=$('sc').value.trim();
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){$('se').textContent='網址不對：要用部署後拿到、最後是 /exec 的網址。';return}
   if(!/^[0-9a-f]{40}$/.test(code)){$('se').textContent='代碼不對：應該是 40 個英文字母和數字。';return}
-  const was=PARENT;CF={url,code,mode,key:mode==='parent'?'xr_review_parent':'xr_review_'+(localStorage.getItem('xr_name')||'guest'),rev:-1};localStorage.setItem(SY,JSON.stringify(CF));
+  const was=PARENT;CF={url,code,mode,key:'xr_review_'+who(mode),rev:-1};localStorage.setItem(SY,JSON.stringify(CF));
   if(was||mode==='parent'){location.reload();return}
   days();syncNow()}
 function syStop(){if($('sc').value.trim()!==CF.code){$('se').textContent='要停止同步，請先在上面輸入目前的代碼（避免小朋友誤按）。';return}syOff()}
@@ -255,7 +264,7 @@ function answer(v,btn,o){
   const s=S.set,x=cur,ok=v===x.a,redo=s.pos>=s.total,bs=[...app.querySelectorAll('.opt')];
   bs.forEach((b,i)=>{b.disabled=true;if(o[i]===x.a)b.classList.add('ok')});if(!ok)btn.classList.add('no');
   if(!redo){const r={...st(x.id)};
-    if(ok){if(r.last!==day())r.lv++;r.due=day(r.lv<=1?3:7);s.right++;s.earned+=2;localStorage.setItem('xr_stars',stars()+2);$('stars').textContent=stars()}
+    if(ok){if(r.last!==day())r.lv++;r.due=day(r.lv<=1?3:7);s.right++;s.earned+=2;localStorage.setItem(ST,stars()+2);$('stars').textContent=stars()}
     else{r.lv=0;r.w++;r.due=day(1)}
     r.last=day();r.at=Date.now();S.items[x.id]=r}
   if(!ok&&!s.q.slice(s.pos+1).includes(x.id))s.q.push(x.id);   // 答錯：最後再練，直到答對
@@ -268,15 +277,15 @@ function answer(v,btn,o){
 function finish(){
   cur=null;const s=S.set;
   if(!s.done){s.done=true;s.fin=day();save();setTimeout(syncNow,0);
-    const rec=LS('xr_records',[]);rec.push({unit:'review',acc:Math.round(s.right/s.total*100),stars:s.earned,date:new Date().toLocaleDateString('zh-TW')});
-    localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push()}
+    const rec=LS(RC,[]);rec.push({unit:'review',acc:Math.round(s.right/s.total*100),stars:s.earned,date:new Date().toLocaleDateString('zh-TW')});
+    localStorage.setItem(RC,JSON.stringify(rec.slice(-50)));push()}
   const wrong=[...new Set(s.q.slice(s.total))].filter(id=>BY[id]),ms=missed()[0],nx=[1,2,3].map(day).find(d=>!S.days[d]||!S.days[d].done);
   const more=PARENT?null:!S.days[day()]?.done?[day(),'做今天的 15 題']:ms?[ms,'補做 '+md(ms)+' 的 15 題']:nx?[nx,'先做 '+md(nx)+' 的 15 題']:null;
   app.innerHTML=`<div class="card done"><div class="note">${md(s.date)} 的 ${s.total} 題完成了${s.fin&&s.fin!==s.date?`（${md(s.fin)} ${s.fin>s.date?'補做':'提前做'}）`:''}</div><div class="big">答對 ${s.right} / ${s.total}</div><p class="note">正確率 ${pct(s)}%　得到 ${s.earned} 顆星星<br>答錯的隔天會再出現；同一題在不同天答對 3 次就過關。</p>
   <button class="btn" onclick="days()">回每日 15 題</button>${more?`<button class="btn alt" onclick="openDay('${more[0]}')">${more[1]}</button>`:''}<button class="btn alt" onclick="go('listen')">用耳朵再聽一次</button></div>`+
   (wrong.length?`<h2>這一天答錯的 ${wrong.length} 題</h2><div class="card"><table class="tbl">${wrong.map(id=>{const x=BY[id];return `<tr><td>${mark(x)}</td><td>${esc(x.a)}<div class="h">${esc(x.h||x.m)}</div></td></tr>`}).join('')}</table></div>`:'');scrollTo(0,0);
 }
-async function push(){
+async function push(){if(G4)return;   // 四年級的星星和紀錄不傳到登入中的帳號
   const n=localStorage.getItem('xr_name');if(!n||localStorage.getItem('xr_bday')==='guest')return;
   try{await fetch(`${FB_URL}/accounts/${encodeURIComponent(n)}.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:stars(),records:LS('xr_records',[]),mistakes:LS('xr_mistakes',{}),cooldowns:LS('xr_cooldowns',{}),updated:Date.now()})})}catch(e){}
 }
@@ -354,8 +363,8 @@ function weakAsk(){
 function weakEnd(){
   cur=null;const w=LS(WK,{}),old=w[G.g.id],pay=!old||old.date!==day();   // 每組一天只給一次星星
   w[G.g.id]={right:G.right,total:G.total,date:day()};localStorage.setItem(WK,JSON.stringify(w));
-  const e=pay?G.right:0;if(e){localStorage.setItem('xr_stars',stars()+e);$('stars').textContent=stars()}
-  const rec=LS('xr_records',[]);rec.push({unit:'review-weak',acc:Math.round(G.right/G.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push();
+  const e=pay?G.right:0;if(e){localStorage.setItem(ST,stars()+e);$('stars').textContent=stars()}
+  const rec=LS(RC,[]);rec.push({unit:'review-weak',acc:Math.round(G.right/G.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem(RC,JSON.stringify(rec.slice(-50)));push();
   app.innerHTML=`<div class="card done"><div class="note">${G.g.name}</div><div class="big">答對 ${G.right} / ${G.total}</div><p class="note">${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="weakStart(${G.i})">再練一次</button>${G.i+1<GROUPS.length?`<button class="btn alt" onclick="weakIntro(${G.i+1})">下一組：${GROUPS[G.i+1].name}</button>`:''}<button class="btn alt" onclick="more()">回有空加練</button></div>`;
 }
 // ── 詩詞：先找線索，再選答案。作答記在 log（編號「詩|…」），不影響每日 15 題 ──
@@ -364,10 +373,10 @@ POEMS.push(...AGES);PGROUPS.push(...AGROUPS);PTRACKS.push(...ATRACKS);   // 年�
 POEMS.push(...JIE);PGROUPS.push(...JGROUPS);PTRACKS.push(...JTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+JTRACKS.indexOf(t)+1}:t));
 POEMS.push(...CWS);PGROUPS.push(...CGROUPS);PTRACKS.push(...CTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+CTRACKS.indexOf(t)+1}:t));
 POEMS.push(...TIS);PGROUPS.push(...TGROUPS);PTRACKS.push(...TTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+TTRACKS.indexOf(t)+1}:t));
-if(G4){POEMS.length=PGROUPS.length=PTRACKS.length=0;POEMS.push(...SOS);PGROUPS.push(...SGROUPS);PTRACKS.push(...STRACKS.map((t,i)=>t.next?{...t,next:i+1}:t))}
-const TOPICS=G4?{so:'社會'}:{poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭'},TN=t=>TOPICS[t||'poem'];
+if(G4){POEMS.length=PGROUPS.length=PTRACKS.length=0;POEMS.push(...SOS,...GYS);PGROUPS.push(...SGROUPS,...GYGROUPS);PTRACKS.push(...[...STRACKS,...GYTRACKS].map((t,i)=>t.next?{...t,next:i+1}:t))}
+const TOPICS=G4?{so:'社會',gy:'國語'}:{poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭'},TN=t=>TOPICS[t||'poem'];
 const pv=x=>x.q.split('|').map(c=>c[0]==='*'?c.slice(1).replace(/^([^，。]+)/,'<b>$1</b>'):c).join('');
-function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題社]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
+function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題社語]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
 function poem(t){cur=null;const w=LS(WK,{}),m=pStat();
   app.innerHTML=`<div class="speed">${Object.keys(TOPICS).map(k=>`<button class="${k===(t||'poem')?'on':''}" onclick="go('${k}')">${TOPICS[k]}</button>`).join('')}</div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p>`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
     return `<div class="card"><h3>${g.name}</h3><p class="note" style="margin:4px 0 12px">${g.how}<br>共 ${L.length} 題，目前會 ${ok} 題${r?`，上次答對 ${r.right} / ${r.total}`:''}</p><div class="acts"><button class="btn alt" onclick="pIntro(${i})">先看一遍</button><button class="btn" onclick="pStart(${i})">開始練習</button></div></div>`}).join('')+'<button class="btn alt" onclick="go(\'listen\')">用耳朵聽：早上、洗澡、睡前</button>'}
@@ -386,25 +395,25 @@ function pAsk(){
 function pOpts(){const x=P.x,sea=SEASONS.includes(x.a),o=sea?SEASONS.filter(v=>v===x.a||x.pool.includes(v)):shuffle([x.a,...shuffle(x.pool).slice(0,3)]);
   $('po').innerHTML=`<div class="opts">${o.map(v=>`<button class="opt">${v}</button>`).join('')}</div>`;const bs=[...$('po').querySelectorAll('.opt')];
   bs.forEach((b,k)=>b.onclick=()=>{const ok=o[k]===x.a;bs.forEach((c,j)=>{c.disabled=true;if(o[j]===x.a)c.classList.add('ok')});if(!ok)b.classList.add('no');
-    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代',cheng:'稱謂',ti:'題辭',so:'社會'}[P.g.t]||'詩詞');
+    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代',cheng:'稱謂',ti:'題辭',so:'社會',gy:'國語'}[P.g.t]||'詩詞');
     $('ex').innerHTML=`<div class="card exp ${ok?'':'no'}" style="margin-top:16px"><h3>${ok?'答對了':'正確答案：'+full(x.a)}</h3>${x.by?`<div>${x.done}</div><div>${x.by}〈${x.title}〉</div>`:x.done!==x.q?`<div>${x.done}</div>`:''}<div>${x.why}。</div>${x.trap?`<div><b>小心：</b>${x.trap}。</div>`:''}<button class="snd" style="margin-top:10px" onclick="clip('${x.id}')">🔊 聽一次</button></div><button class="btn" onclick="pAsk()">${P.pos>=P.q.length?'看結果':'下一題'}</button>`;
     clip(x.id);$('ex').scrollIntoView({behavior:'smooth',block:'nearest'})});
   $('po').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function pEnd(){cur=null;const k='poem-'+P.g.id,w=LS(WK,{}),pay=!w[k]||w[k].date!==day(),e=pay?P.right:0;   // 每組一天只給一次星星
-  w[k]={right:P.right,total:P.total,date:day()};localStorage.setItem(WK,JSON.stringify(w));if(e){localStorage.setItem('xr_stars',stars()+e);$('stars').textContent=stars()}
-  const rec=LS('xr_records',[]);rec.push({unit:'review-'+(P.g.t||'poem'),acc:Math.round(P.right/P.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem('xr_records',JSON.stringify(rec.slice(-50)));push();syncSoon();
+  w[k]={right:P.right,total:P.total,date:day()};localStorage.setItem(WK,JSON.stringify(w));if(e){localStorage.setItem(ST,stars()+e);$('stars').textContent=stars()}
+  const rec=LS(RC,[]);rec.push({unit:'review-'+(P.g.t||'poem'),acc:Math.round(P.right/P.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem(RC,JSON.stringify(rec.slice(-50)));push();syncSoon();
   const no=[...new Set(P.q.slice(P.total))];
   app.innerHTML=`<div class="card done"><div class="note">${TN(P.g.t)}：${P.g.name}</div><div class="big">答對 ${P.right} / ${P.total}</div><p class="note">${!P.q[0].by?'':`${P.g.t?'借代詞':'線索'}找對 ${P.clue} / ${P.total}<br>`}${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="pStart(${P.i})">再練一次</button><button class="btn alt" onclick="go('${P.g.t||'poem'}')">回上一頁</button></div>`+(no.length?`<h2>答錯的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div>`:'');scrollTo(0,0)}
-const M=G4?{today:days,listen,poem:()=>poem('so'),so:()=>poem('so')}:{today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),hot,more};
+const M=G4?{today:days,listen,poem:()=>poem('so'),so:()=>poem('so'),gy:()=>poem('gy')}:{today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),hot,more};
 function go(m){if(!M[m])m=G4?'so':'today';player.pause();history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 // ── 回報 ──
 function openRep(){$('rq').textContent=cur?cur.q+' → '+cur.a:'（請在下面說明是哪一題）';$('rn').value='';document.querySelectorAll('#cats input').forEach(c=>c.checked=false);$('rs').textContent='確認回報';$('ov').classList.add('show')}
 function closeRep(){$('ov').classList.remove('show')}
-async function sendRep(){const d={game:GAME_ID,source:GAME_SOURCE,qText:$('rq').textContent,categories:[...document.querySelectorAll('#cats input:checked')].map(c=>c.value),note:$('rn').value.trim(),player:localStorage.getItem('xr_name')||'匿名',date:new Date().toLocaleDateString('zh-TW'),ts:Date.now(),resolved:false};
+async function sendRep(){const d={game:GAME_ID,source:GAME_SOURCE,qText:$('rq').textContent,categories:[...document.querySelectorAll('#cats input:checked')].map(c=>c.value),note:$('rn').value.trim(),player:G4?'四年級':localStorage.getItem('xr_name')||'匿名',date:new Date().toLocaleDateString('zh-TW'),ts:Date.now(),resolved:false};
   try{const r=await fetch(`${FB_URL}/error_reports.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;closeRep()}catch(e){$('rs').textContent='沒有送出，請再按一次'}}
-if(G4){document.title='四年級複習';document.querySelector('header h1').textContent='四年級複習';const nb=m=>document.querySelector(`nav [data-m="${m}"]`);nb('today').textContent='學習紀錄';nb('hot').remove();nb('more').remove();nb('today').parentNode.append(nb('today'))}
+if(G4){document.title='四年級複習';document.querySelector('header a').href='review.html?g4';document.querySelector('header h1').textContent='四年級複習';const nb=m=>document.querySelector(`nav [data-m="${m}"]`);nb('today').textContent='學習紀錄';nb('hot').remove();nb('more').remove();nb('today').parentNode.append(nb('today'))}
 $('stars').textContent=stars();go(location.hash.slice(1)||(G4?'so':'today'));
 </script>
 </body>

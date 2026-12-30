@@ -2,11 +2,11 @@
 //              node scripts/gen-poem-audio.js --read   只印出每一句實際念的注音（人工核對用）
 //              node scripts/gen-poem-audio.js --accept 人工核對無誤後，把現在的讀音存成標準（poem-read.json）
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
-const {POEMS,PTRACKS,full}=require('../poem-data.js'),{AGES,ATRACKS,LIFE}=require('../age-data.js'),{JIE,JTRACKS,TALES}=require('../borrow-data.js'),{CWS,CTRACKS,WORDS}=require('../title-data.js'),{TIS,TTRACKS,ORIGIN}=require('../gift-data.js'),{SOS,STRACKS,SOTALE}=require('../social-data.js'),{VOICES}=require('../review-data.js');
+const {POEMS,PTRACKS,full}=require('../poem-data.js'),{AGES,ATRACKS,LIFE}=require('../age-data.js'),{JIE,JTRACKS,TALES}=require('../borrow-data.js'),{CWS,CTRACKS,WORDS}=require('../title-data.js'),{TIS,TTRACKS,ORIGIN}=require('../gift-data.js'),{SOS,STRACKS,SOTALE}=require('../social-data.js'),{GYS,GYTRACKS,GYTALE}=require('../cn4-data.js'),{VOICES}=require('../review-data.js');
 const OUT=path.resolve(__dirname,'../audio/review'),STD=path.join(__dirname,'poem-read.json'),mode=process.argv[2]||'';
 // 引擎會念錯的字，用同音字代替（只影響聲音，不影響畫面文字）；讀音依教育部《重編國語辭典修訂本》
 const FIX=[['不禁夜','不進夜'],['韋應物','韋硬物'],['明朝為子推','明招未子推'],['待到什麼日','代到什麼日'],['斗柄','抖柄'],['為異客','圍異客'],['冷露','冷路'],['竹露','竹路'],['才露','才路'],['露從今','路從今'],['沒馬蹄','墨馬蹄'],['地白樹','第白樹'],
- ['還來就','環來就'],['好還鄉','好環鄉'],['長出來','掌出來'],['立上頭','立上投'],['清平樂','清平月'],['何處看','何處刊'],['纖雲','仙雲'],['總角','總決'],['舞勺','舞灼'],['叫做勺','叫做灼'],['地支','第支'],['種桑','眾桑'],['種麻','眾麻'],['種下','眾下'],['種杏','眾杏'],['樂工','月工'],['為五斗米','未五抖米'],['五斗米','五抖米'],['為玉帛','圍玉帛'],['結拜為','結拜圍'],['結為什麼','結圍什麼'],['帆','凡'],['脈脈','墨墨'],['陽地僻','陽第僻'],['情偏切','情偏妾'],['褲子弟','褲紫弟'],['一日聲','宜日聲'],['面場圃','面常圃'],['拙','濁'],['舍','社'],['家嗎','家嘛'],['足嗎','足嘛'],['華佗','畫佗'],['其萎','其威'],['萎是','威是'],['種一棵','眾一棵'],['播種','擘腫'],['種小米','眾小米'],['栽和種','栽和眾'],['撒下','灑下'],['載著','再著'],['斗杓','抖標'],['大如席','大，如席'],['崔液','崔夜'],['寂無聲','極無聲']];
+ ['還來就','環來就'],['好還鄉','好環鄉'],['長出來','掌出來'],['立上頭','立上投'],['清平樂','清平月'],['何處看','何處刊'],['纖雲','仙雲'],['總角','總決'],['舞勺','舞灼'],['叫做勺','叫做灼'],['地支','第支'],['種桑','眾桑'],['種麻','眾麻'],['種下','眾下'],['種杏','眾杏'],['樂工','月工'],['為五斗米','未五抖米'],['五斗米','五抖米'],['為玉帛','圍玉帛'],['結拜為','結拜圍'],['結為什麼','結圍什麼'],['帆','凡'],['脈脈','墨墨'],['陽地僻','陽第僻'],['情偏切','情偏妾'],['褲子弟','褲紫弟'],['一日聲','宜日聲'],['面場圃','面常圃'],['拙','濁'],['舍','社'],['家嗎','家嘛'],['足嗎','足嘛'],['華佗','畫佗'],['其萎','其威'],['萎是','威是'],['種一棵','眾一棵'],['好像風一吹','好像封一吹'],['嘔心瀝血','嘔心瀝穴'],['星移斗轉','星移抖轉'],['八斗','八抖'],['散沙','傘沙'],['盈眶','盈筐'],['強詞','搶詞'],['為人作嫁','未人作嫁'],['說中了','說眾了'],['卻得不到','卻德不到'],['背地裡','背第裡'],['諸葛','諸格'],['猜量詞','猜亮詞'],['一哄而散','一烘而散'],['地藏','第葬'],['衝著','銃著'],['倔強','決匠'],['褐色','何色'],['傳來歌聲','船來歌聲'],['長滿','掌滿'],['吹就倒','吹就島'],['很值得','很直的'],['一場比賽','一常比賽'],['一場招親','一常招親'],['用場','用常'],['播種','擘腫'],['種小米','眾小米'],['栽和種','栽和眾'],['撒下','灑下'],['載著','再著'],['斗杓','抖標'],['大如席','大，如席'],['崔液','崔夜'],['寂無聲','極無聲']];
 const say=t=>FIX.reduce((a,[x,y])=>a.split(x).join(y),t).replace(/[「」]/g,'').replace(/[&<>]/g,'');
 const br=ms=>`<break time='${ms}ms'/>`,P=(t,ms=350)=>t.replace(/([一二三四五六七八九十])、(?=[一二三四五六七八九十])/g,'$1').split(/[，。？：、]/).map(s=>({t:say(s),ms})).filter(s=>s.t);   // 每一小句分開念，讀音才固定
 const G=(a,ms)=>{if(a.length)a[a.length-1].ms=ms;return a};   // 最後一句後面停多久
@@ -14,7 +14,7 @@ const ask=x=>(x.say||x.text).replace(/□+/g,'什麼');
 const quiz=x=>[...G(P(ask(x),500),700),...G(P(x.g==='fest'?'是哪一個節日？':'是哪一個季節？'),3500),...G(P(full(x.a)),500),...G(P(x.why),800),...G(P(x.done,450),1800)];
 const word=x=>[...G(P(x.q),2600),...G(P(full(x.a)),450),...G(P(x.why),1500)];
 const poem=x=>[...G(P(x.title),500),...G(P(x.by),1100),...G(P(x.full,900),1500),...G(P((x.g==='fest'||x.g==='season')?'這首詩寫的是'+full(x.a):''),900),...G(P(x.full,900),2600)];
-const guess=x=>[...G(P(ask(x),500),3500),...G(P(x.a),500),...G(P(x.why),800),...G(x.done===x.q?[]:P(x.done,450),1800)];
+const guess=x=>[...G(P(ask(x),500),3500),...G(P(x.sa||x.a),500),...G(P(x.why),800),...G(x.done===x.q?[]:P(x.done,450),1800)];
 const verse=x=>[...G(P(x.text,500),700),...G(P(x.word+'是指什麼？'),3500),...G(P(x.a),500),...G(P(x.why),800),...G(P(x.text,450),1800)];
 const tale=([a,b])=>[...G(P(a,500),1000),...G(P(b,400),1300),...G(P(b,400),2800)];
 const T=[
@@ -40,10 +40,14 @@ const T=[
  [...G(P('早安，節日快問快答，想到答案就大聲說出來'),1200),...SOS.filter(STRACKS[0].pick).flatMap(word),...P('全部答完了，今天也加油')],
  [...G(P('社會猜一猜，這一段猜原住民族的祭典'),1200),...SOS.filter(STRACKS[1].pick).flatMap(guess),...P('祭典猜完了')],
  [...G(P('社會猜一猜，這一段猜信仰，老街和農民曆'),1200),...SOS.filter(STRACKS[2].pick).flatMap(guess),...P('這一段猜完了')],
- [...G(P('睡前聽故事，家鄉的祭典和節慶，不用回答，放輕鬆慢慢聽'),1800),...SOTALE.flatMap(tale),...P('今天的故事說完了，晚安')]];
-const FILES=[...PTRACKS,...ATRACKS,...JTRACKS,...CTRACKS,...TTRACKS,...STRACKS].map(t=>t.file),SLOW=[3,6,10,14,18,22];
+ [...G(P('睡前聽故事，家鄉的祭典和節慶，不用回答，放輕鬆慢慢聽'),1800),...SOTALE.flatMap(tale),...P('今天的故事說完了，晚安')],
+ [...G(P('早安，成語快問快答，想到答案就大聲說出來'),1200),...GYS.filter(GYTRACKS[0].pick).flatMap(word),...P('全部答完了，今天也加油')],
+ [...G(P('成語猜一猜'),1200),...GYS.filter(GYTRACKS[1].pick).flatMap(guess),...P('成語猜完了')],
+ [...G(P('國語猜一猜，這一段猜量詞和課文'),1200),...GYS.filter(GYTRACKS[2].pick).flatMap(guess),...P('這一段猜完了')],
+ [...G(P('睡前聽故事，成語和課文的故事，不用回答，放輕鬆慢慢聽'),1800),...GYTALE.flatMap(tale),...P('今天的故事說完了，晚安')]];
+const FILES=[...PTRACKS,...ATRACKS,...JTRACKS,...CTRACKS,...TTRACKS,...STRACKS,...GYTRACKS].map(t=>t.file),SLOW=[3,6,10,14,18,22,26];
 const clips=POEMS.map(x=>({id:x.id,p:x.g==='word'?[...G(P(x.q),600),...P(full(x.a))]:[...G(P(x.done),600),...P(full(x.a))]}));
-clips.push(...[...AGES,...JIE,...CWS,...TIS,...SOS].map(x=>({id:x.id,p:x.by?[...G(P(x.text),600),...P(x.word),...P(x.a)]:x.done===x.q?[...G(P(x.q),600),...P(x.a)]:P(x.done)})));
+clips.push(...[...AGES,...JIE,...CWS,...TIS,...SOS,...GYS].map(x=>({id:x.id,p:x.by?[...G(P(x.text),600),...P(x.word),...P(x.a)]:x.done===x.q?[...G(P(x.q),600),...P(x.a)]:P(x.done)})));
 const ssml=(p,slow)=>(slow?"<prosody rate='-18%' volume='70'>":'')+p.map(s=>s.t+'。'+br(s.ms)).join('')+(slow?'</prosody>':'');
 const N=4,TMP=fs.mkdtempSync(path.join(os.tmpdir(),'poem-'));
 const run=jobs=>Promise.all(Array.from({length:N},(_,k)=>new Promise((ok,no)=>{const g=jobs.filter((_,i)=>i%N===k),a=path.join(TMP,k+'.json'),b=path.join(TMP,k+'o.json');if(!g.length)return ok([]);fs.writeFileSync(a,JSON.stringify(g));
