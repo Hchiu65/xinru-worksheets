@@ -144,23 +144,40 @@ const first=()=>Object.keys(S.days).sort()[0]||day();
 const md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
 const got=s=>Math.min(s.pos,s.total),pct=s=>Math.round(s.right/s.total*100);
 const missed=()=>{const L=[];for(let n=-1;n>-60&&day(n)>=first();n--){const s=S.days[day(n)];if(!s||!s.done)L.push(day(n))}return L};
+// 每天練了什麼：從逐次作答紀錄算出來，包含所有主題。同一題同一天只算第一次作答
+const dOf=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function daily(){const D={};for(const [t,id,ok,src] of S.log){if(t<1e12)continue;const m=D[dOf(t)]=D[dOf(t)]||{};if(!m[id])m[id]={ok:!!ok,no:0,src:src==='重練'?'每日':src};if(!ok)m[id].no++}return D}
+const acc=m=>{const L=Object.values(m),r=L.filter(x=>x.ok).length;return {n:L.length,r,p:L.length?Math.round(r/L.length*100):0}};
+const SRC={每日:'每日 15 題',年齡:'年齡代稱',借代:'借代詞',問答:'親子問答',加強:'弱點加強'};
+function qa(id){const x=BY[id];if(x)return [x.t==='念'?esc(x.ask):mark(x),esc(x.t==='念'?x.ans:x.a)+`<div class="h">${esc(x.h||x.m)}</div>`];
+  const p=POEMS.find(x=>x.key===id);if(p)return [pv(p),full(p.a)+`<div class="h">${p.why}</div>`];
+  const [,g,q]=id.split('|'),w=GROUPS.flatMap(G=>G.rows).find(x=>x.g===g&&x.q===q);return w?[mark(w),esc(w.a)+`<div class="h">${esc(w.h)}</div>`]:null}
+function dayView(d){cur=null;const m=daily()[d]||{},a=acc(m),s=S.days[d],by={};for(const [id,r] of Object.entries(m))(by[r.src]=by[r.src]||{})[id]=r;
+  const no=Object.entries(m).filter(([,r])=>r.no).sort((a,b)=>b[1].no-a[1].no).map(([id,r])=>[qa(id),r]).filter(x=>x[0]);
+  const can=s||(d>=first()&&d<=day(AHEAD));
+  app.innerHTML=`<div class="card done"><div class="note">${md(d)} 的練習</div><div class="big">答對 ${a.r} / ${a.n}</div><p class="note">正確率 ${a.p}%（每題只算當天第一次作答）</p></div>
+  <div class="card"><table class="tbl">${Object.entries(by).map(([k,v])=>{const c=acc(v);return `<tr><td>${SRC[k]||k}</td><td>答對 ${c.r} / ${c.n}</td><td>${c.p}%</td></tr>`}).join('')}</table></div>`+
+  (no.length?`<h2>答錯過的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(([q,r])=>`<tr><td class="pv">${q[0]}</td><td style="min-width:7em">${q[1]}${r.no>1?`<div class="h">錯了 ${r.no} 次</div>`:''}</td></tr>`).join('')}</table></div>`:'')+
+  (can?`<button class="btn" onclick="openDay('${d}')">${s&&s.done?'看這一天的 15 題':PARENT?'看 15 題的進度':'做這一天的 15 題'}</button>`:'')+'<button class="btn alt" onclick="days()">回月曆</button>';scrollTo(0,0)}
 let mon=null;
 function days(){
   cur=null;const t=day(),f=first(),last=day(AHEAD);mon=mon||t.slice(0,7);
   const [y,m]=mon.split('-').map(Number),pad=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),D=Object.values(S.days).filter(s=>s.done),n=D.reduce((a,s)=>a+s.total,0),s=S.days[t];
+  const LOG=daily(),ld=Object.keys(LOG).sort(),lo=ld[0]&&ld[0]<f?ld[0]:f,T={};for(const k in LOG)for(const id in LOG[k])T[k+id]=LOG[k][id];const all=acc(T),act=new Set([...ld,...D.map(s=>s.date)]).size;
   const cell=i=>{const d=mon+'-'+String(i).padStart(2,'0'),s=S.days[d];let c='',l='';
-    if(s&&s.done){c='ok';l=pct(s)+'%'}else if(s&&s.pos){c='part';l=got(s)+'/'+s.total}else if(d<t&&d>=f){c='miss';l='沒做'}else if(d>t&&d<=last){c='soon';l='可先做'}else if(d===t)l='今天';
-    return `<button class="${c} ${d===t?'now':''}" data-d="${d}" ${!s&&(d<f||d>last)?'disabled':''}>${i}<small>${l||'&nbsp;'}</small></button>`};
+    if(s&&s.done){c='ok';l=pct(s)+'%'}else if(s&&s.pos){c='part';l=got(s)+'/'+s.total}else if(LOG[d]){c='part';l='練'+acc(LOG[d]).n+'題'}else if(d<t&&d>=f){c='miss';l='沒做'}else if(d>t&&d<=last){c='soon';l='可先做'}else if(d===t)l='今天';
+    return `<button class="${c} ${d===t?'now':''}" data-d="${d}" ${!s&&!LOG[d]&&(d<f||d>last)?'disabled':''}>${i}<small>${l||'&nbsp;'}</small></button>`};
   app.innerHTML=(PARENT?'<p class="who">家長裝置：看練習進度</p>':'')+`<button class="btn" style="margin:0 0 16px" onclick="openDay(day())">${PARENT?`今天：${!s||!s.pos?'還沒做':s.done?`答對 ${s.right} / ${s.total}`:`做到 ${got(s)} / ${s.total}`}`:!s||!s.pos?'開始今天的 15 題':s.done?`看今天的結果（答對 ${s.right} / ${s.total}）`:`繼續今天的題目（做到 ${got(s)} / ${s.total}）`}</button>
-  <div class="card"><div class="mon"><button aria-label="上個月" data-go="-1" ${mon<=f.slice(0,7)?'disabled':''}>◀</button><span>${y} 年 ${m} 月</span><button aria-label="下個月" data-go="1" ${mon>=last.slice(0,7)?'disabled':''}>▶</button></div>
+  <div class="card"><div class="mon"><button aria-label="上個月" data-go="-1" ${mon<=lo.slice(0,7)?'disabled':''}>◀</button><span>${y} 年 ${m} 月</span><button aria-label="下個月" data-go="1" ${mon>=last.slice(0,7)?'disabled':''}>▶</button></div>
   <div class="cal">${[...'日一二三四五六'].map(w=>`<div class="wd">${w}</div>`).join('')}${'<div></div>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(i+1)).join('')}</div></div>
-  <div class="card sum"><div><b>${D.length}</b>完成天數</div><div><b>${n?Math.round(D.reduce((a,s)=>a+s.right,0)/n*100)+'%':'—'}</b>平均正確率</div><div><b>${passed()}/${REVIEW.length}</b>過關題數</div></div>
-  <p class="note">點日期就能做那一天的 15 題。沒空的日子可以之後補做，時間多時可以先做後面 ${AHEAD} 天。綠色的百分比是第一次作答的正確率。</p>
+  <div class="card"><h3 style="margin-bottom:10px">全部練習</h3><div class="sum"><div><b>${act}</b>練習天數</div><div><b>${all.n?all.p+'%':'—'}</b>正確率</div><div><b>${all.n}</b>作答題數</div></div></div>
+  <div class="card"><h3 style="margin-bottom:10px">每日 15 題</h3><div class="sum"><div><b>${D.length}</b>完成天數</div><div><b>${n?Math.round(D.reduce((a,s)=>a+s.right,0)/n*100)+'%':'—'}</b>平均正確率</div><div><b>${passed()}/${REVIEW.length}</b>過關題數</div></div></div>
+  <p class="note">點日期就能做那一天的 15 題。沒空的日子可以之後補做，時間多時可以先做後面 ${AHEAD} 天。綠色的百分比是每日 15 題的正確率；「練○題」是那天練了其他主題。點有練習的日期，可以看答錯的題目。</p>
   <div class="card"><h3>學習紀錄</h3><p class="note" style="margin:6px 0 12px" id="lg">${logText()}</p><p class="note" id="sy">${syText()}</p><div class="acts" style="margin-bottom:12px">${syOn()?'<button class="btn alt" onclick="syncNow()">立刻同步</button>':''}<button class="btn alt" onclick="syForm()">雲端同步設定</button></div><div class="acts"><button class="btn alt" onclick="backup()">存一份備份</button><button class="btn alt" onclick="$('imp').click()">讀取備份</button></div><input type="file" id="imp" accept=".json,application/json" hidden onchange="restore(this.files[0])"></div>`;
-  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openDay(b.dataset.d));
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d,s=S.days[d];LOG[d]&&(PARENT||s&&s.done||d<t||Object.values(LOG[d]).some(r=>r.src!=='每日'))?dayView(d):openDay(d)});
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const d=new Date(y,m-1+ +b.dataset.go,1);mon=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');days()});
 }
-const logText=()=>{const k=Object.values(S.items);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,r)=>a+r.w,0)} 次，逐次作答紀錄 ${S.log.length} 筆。題目更新後，這些紀錄會保留。`};
+const logText=()=>{const w={};for(const k in S.items)w[k]=0;for(const [,id,ok] of S.log)w[id]=(w[id]||0)+(ok?0:1);const k=Object.keys(w);return `練過 ${k.length} 題，累計答錯 ${k.reduce((a,i)=>a+Math.max(w[i],S.items[i]?S.items[i].w:0),0)} 次，逐次作答紀錄 ${S.log.length} 筆。題目更新後，這些紀錄會保留。`};
 function backup(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'xr_review',ver:1,saved:day(),data:S,weak:LS(WK,{})})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='總複習紀錄_'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 // 讀取備份是「合併」，不會蓋掉這台裝置上的紀錄
 function mergeWeak(w){const n=LS(WK,{});for(const k in w||{})if(!n[k]||w[k].date>n[k].date)n[k]=w[k];localStorage.setItem(WK,JSON.stringify(n))}
@@ -197,7 +214,7 @@ async function syncNow(){
 function syForm(){
   app.innerHTML=`<h2 style="margin-top:0">雲端同步</h2><div class="card"><p class="note">把 Google Apps Script 的網址和代碼貼在這裡，只會存在這台裝置。</p>
   <label class="fl">網址<input id="su" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="fl">代碼<input id="sc" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="note" id="se"></p>
-  <button class="btn" onclick="sySave('child')">這台是練習用的</button><button class="btn" onclick="sySave('parent')">這台是家長用的</button>${CF?'<button class="btn alt" onclick="syOff()">停止這台的同步</button>':''}<button class="btn alt" onclick="days()">取消</button></div>
+  <button class="btn" onclick="sySave('child')">這台是練習用的</button><button class="btn" onclick="sySave('parent')">這台是家長用的</button>${CF?'<button class="btn alt" onclick="syStop()">停止這台的同步</button>':''}<button class="btn alt" onclick="days()">取消</button></div>
   <p class="note">練習用：把這台現在帳號的紀錄存到雲端。<br>家長用：看練習的進度和錯題，也能用「有空加練」；每日 15 題只能看，不會誤答。</p>`;scrollTo(0,0);
 }
 function sySave(mode){const url=$('su').value.trim(),code=$('sc').value.trim();
@@ -206,6 +223,7 @@ function sySave(mode){const url=$('su').value.trim(),code=$('sc').value.trim();
   const was=PARENT;CF={url,code,mode,key:mode==='parent'?'xr_review_parent':'xr_review_'+(localStorage.getItem('xr_name')||'guest'),rev:-1};localStorage.setItem(SY,JSON.stringify(CF));
   if(was||mode==='parent'){location.reload();return}
   days();syncNow()}
+function syStop(){if($('sc').value.trim()!==CF.code){$('se').textContent='要停止同步，請先在上面輸入目前的代碼（避免小朋友誤按）。';return}syOff()}
 function syOff(){localStorage.removeItem(SY);CF=null;PARENT?location.reload():days()}   // 只停止這台，雲端和這台的紀錄都不刪
 addEventListener('online',()=>syncNow());
 document.addEventListener('visibilitychange',()=>syncNow());   // 切到別的單元、別的 App 或鎖定螢幕
