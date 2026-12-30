@@ -39,7 +39,7 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
 .snd{border:0;background:#dcecea;color:#1f6f6b;border-radius:12px;font-size:17px;padding:11px 16px;min-height:44px}
 .done{text-align:center}.done .big{font-size:44px;font-weight:bold;color:#1f6f6b;margin:8px 0}
 .trk h3{font-size:21px;margin-bottom:4px}.trk p{font-size:16px;color:#5d7674;margin-bottom:12px}
-.trk audio{width:100%;margin-bottom:10px}.trk .dl{color:#1f6f6b;font-size:17px;display:inline-block;padding:10px 0}
+.trk .len{display:inline-block;background:#dcefeb;color:#1f6f6b;border-radius:999px;padding:3px 12px;margin:0 8px 8px 0;font-size:17px}.trk audio{width:100%;margin-bottom:10px}.trk .dl{color:#1f6f6b;font-size:17px;display:inline-block;padding:10px 0}
 .trk details{font-size:17px;line-height:2}.trk summary{color:#1f6f6b;padding:8px 0;cursor:pointer}
 .speed{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;font-size:16px;color:#5d7674}
 .speed button{border:2px solid #c5dcda;background:#fff;border-radius:12px;padding:10px 16px;font-size:16px;color:#263b3a}
@@ -84,6 +84,7 @@ h2{font-size:21px;margin:22px 0 10px}
 <textarea id="rn" placeholder="說明錯誤（可不填）"></textarea>
 <button class="btn" id="rs" onclick="sendRep()">確認回報</button><button class="btn alt" onclick="closeRep()">取消</button></div></div>
 <script src="review-data.js"></script>
+<script src="audio-len.js"></script>
 <script src="poem-data.js"></script>
 <script src="age-data.js"></script>
 <script src="borrow-data.js"></script>
@@ -296,11 +297,13 @@ function listen(){
   <div class="speed" id="spd">速度 ${[0.8,1,1.2].map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r===1?'正常':r===0.8?'慢':'快'}</button>`).join('')}</div>`+
   PTRACKS.map((t,i)=>{const L=t.lines||POEMS.filter(t.pick),sl=!t.lines&&L[0].full,T=TN(t.t);return `${i&&PTRACKS[i-1].t===t.t?'':`<h2>${T}：早上、洗澡、睡前</h2>`}<div class="card trk"><h3>${t.name}</h3><p>${L.length} ${t.lines?'個':sl?'首':'題'}　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="${T}_${t.name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>t.lines?`${k+1}. ${esc(x)}`:`${k+1}. ${esc(sl?x.title+'（'+x.by+'）　'+x.full:x.text)}　<b>${full(x.a)}</b>`).join('<br>')}</details></div>`}).join('')+(G4?'':'<h2>字音、國字與常識</h2>')+
   (G4?[]:TRACKS).map((t,i)=>{const L=REVIEW.filter(t.pick);return `<div class="card trk"><h3>${i+1}. ${t.name}</h3><p>${L.length} 題　${t.how}</p><audio controls preload="none" src="${dir()+t.file}"></audio><a class="dl" href="${dir()+t.file}" download="總複習${i+1}_${t.name}_${VOICES.find(v=>v.id===voice).name}.mp3">⬇ 下載 MP3</a><details><summary>看這段的內容</summary>${L.map((x,k)=>`${k+1}. ${x.t==='念'?esc(x.ask)+'　<b>'+esc(x.ans)+'</b>':mark(x)+'　<b>'+esc(x.a)+'</b>'}`).join('<br>')}</details></div>`}).join('');
-  const A=[...app.querySelectorAll('audio')];
+  const A=[...app.querySelectorAll('audio')],F=[...PTRACKS,...(G4?[]:TRACKS)],nx=i=>{const n=i<PTRACKS.length?PTRACKS[i].next:i+1;return n&&A[n]?n:0},sec=i=>typeof ALEN==='undefined'?0:ALEN[F[i].file]||0,mi=s=>Math.max(1,Math.round(s/60/rate));
+  // 每段標出時間；會自動接下一段的，另外標從這段連播到最後的總長
+  const lens=()=>A.forEach((a,i)=>{let s=sec(i),n=i,k=1;while(n=nx(n)){s+=sec(n);k++}const c=a.closest('.trk');c.querySelectorAll('.len').forEach(e=>e.remove());if(sec(i))c.querySelector('h3').insertAdjacentHTML('afterend',`<span class="len">約 ${mi(sec(i))} 分鐘</span>`+(k>1?`<span class="len">自動連播 ${k} 段，共約 ${mi(s)} 分鐘</span>`:''))});lens();
   A.forEach((a,i)=>{a.onplay=()=>{player.pause();A.forEach(b=>b!==a&&b.pause());a.playbackRate=rate;if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:[...PTRACKS,...TRACKS][i].name,artist:'總複習'})};
-    a.onended=()=>{const n=i<PTRACKS.length?PTRACKS[i].next:i+1;if(n&&A[n])A[n].play()}});   // 睡前那段播完就停
+    a.onended=()=>{const n=nx(i);if(n)A[n].play()}});   // 睡前那段播完就停
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{voice=b.dataset.v;localStorage.setItem('xr_review_voice',voice);listen();play(REVIEW[1].id)});   // 換聲音時念一個詞試聽
-  app.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;app.querySelectorAll('#spd button').forEach(c=>c.classList.toggle('on',c===b));A.forEach(a=>a.playbackRate=rate)});
+  app.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;app.querySelectorAll('#spd button').forEach(c=>c.classList.toggle('on',c===b));A.forEach(a=>a.playbackRate=rate);lens()});
 }
 // ── 最常錯 ──
 function hot(){
