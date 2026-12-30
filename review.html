@@ -469,7 +469,7 @@ function openRep(){$('rq').textContent=cur?cur.q+' → '+cur.a:'（請在下面�
 function closeRep(){$('ov').classList.remove('show')}
 async function sendRep(){const d={game:GAME_ID,source:GAME_SOURCE,qText:$('rq').textContent,categories:[...document.querySelectorAll('#cats input:checked')].map(c=>c.value),note:$('rn').value.trim(),player:G4?'四年級':localStorage.getItem('xr_name')||'匿名',date:new Date().toLocaleDateString('zh-TW'),ts:Date.now(),resolved:false};
   try{const r=await fetch(`${FB_URL}/error_reports.json`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;closeRep()}catch(e){$('rs').textContent='沒有送出，請再按一次'}}
-if(G4){document.title='四年級複習';document.querySelector('header a').href='review.html?g4';document.querySelector('header h1').textContent='四年級複習';const nb=m=>document.querySelector(`nav [data-m="${m}"]`);nb('today').textContent='學習紀錄';nb('hot').remove();nb('more').remove();nb('today').parentNode.append(nb('today'))}
+if(G4){document.title='四年級複習';document.querySelector('header a').onclick=()=>localStorage.setItem('xr_last_unit','40');document.querySelector('header h1').textContent='四年級複習';const nb=m=>document.querySelector(`nav [data-m="${m}"]`);nb('today').textContent='學習紀錄';nb('hot').remove();nb('more').remove();nb('today').parentNode.append(nb('today'))}
 $('stars').textContent=stars();go(location.hash.slice(1)||(G4?'so':'today'));
 </script>
 </body>
