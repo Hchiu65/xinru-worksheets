@@ -103,6 +103,7 @@ main:has(.wide){max-width:1120px}
 <script src="borrow-data.js"></script>
 <script src="title-data.js"></script>
 <script src="gift-data.js"></script>
+<script src="pingze-data.js"></script>
 <script src="social-data.js"></script>
 <script src="cn4-data.js"></script>
 <script src="sci4-data.js"></script>
@@ -429,10 +430,11 @@ POEMS.push(...AGES);PGROUPS.push(...AGROUPS);PTRACKS.push(...ATRACKS);   // 年�
 POEMS.push(...JIE);PGROUPS.push(...JGROUPS);PTRACKS.push(...JTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+JTRACKS.indexOf(t)+1}:t));
 POEMS.push(...CWS);PGROUPS.push(...CGROUPS);PTRACKS.push(...CTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+CTRACKS.indexOf(t)+1}:t));
 POEMS.push(...TIS);PGROUPS.push(...TGROUPS);PTRACKS.push(...TTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+TTRACKS.indexOf(t)+1}:t));
+POEMS.push(...PZS);PGROUPS.push(...PZGROUPS);   // 近體詩平仄對仗（第一回）。音檔之後再加
 if(G4){POEMS.length=PGROUPS.length=PTRACKS.length=0;POEMS.push(...SOS,...GYS,...ZIS);PGROUPS.push(...SGROUPS,...GYGROUPS,...ZIGROUPS);PTRACKS.push(...[...STRACKS,...GYTRACKS,...ZITRACKS].map((t,i)=>t.next?{...t,next:i+1}:t))}
-const TOPICS=G4?{so:'社會',gy:'國語',zi:'自然'}:{poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭'},TN=t=>TOPICS[t||'poem'];
+const TOPICS=G4?{so:'社會',gy:'國語',zi:'自然'}:{poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭',pz:'平仄對仗'},TN=t=>TOPICS[t||'poem'];
 const pv=x=>(x.fig||'')+x.q.split('|').map(c=>c[0]==='*'?c.slice(1).replace(/^([^，。]+)/,'<b>$1</b>'):c).join('');
-function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題社語自]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
+function pStat(){const m={};for(const [,id,ok] of S.log)if(/^[詩齡借稱題社語自平]\|/.test(id)){const r=m[id]=m[id]||{w:0,n:0,run:0};r.n++;if(ok)r.run++;else{r.w++;r.run=0}}return m}
 function poem(t){cur=null;const w=LS(WK,{}),m=pStat();
   app.innerHTML=`<div class="wide"></div><div class="speed">${Object.keys(TOPICS).map(k=>`<button class="${k===(t||'poem')?'on':''}" onclick="go('${k}')">${TOPICS[k]}</button>`).join('')}</div><p class="note">${t?'':'先找出詩句裡的線索，再選答案。'}每次最多 10 題，答錯過的會優先出現。</p><div class="pg">`+PGROUPS.map((g,i)=>{if(g.t!==t)return '';const L=POEMS.filter(x=>x.g===g.id),r=w['poem-'+g.id],ok=L.filter(x=>m[x.key]&&m[x.key].run).length;
     return `<div class="pr"><div><h3>${g.name}</h3><p>${g.how}<br>共 ${L.length} 題，目前會 ${ok} 題${r?`，上次答對 ${r.right} / ${r.total}`:''}</p></div><div class="acts"><button class="btn alt" onclick="pIntro(${i})">先看一遍</button><button class="btn" onclick="pStart(${i})">開始練習</button></div></div>`}).join('')+'</div><button class="btn alt" onclick="go(\'listen\')">用耳朵聽：早上、洗澡、睡前</button>'}
@@ -451,7 +453,7 @@ function pAsk(){
 function pOpts(){const x=P.x,sea=SEASONS.includes(x.a),o=sea?SEASONS.filter(v=>v===x.a||x.pool.includes(v)):shuffle([x.a,...shuffle(x.pool).slice(0,3)]);
   $('po').innerHTML=`<div class="opts">${o.map(v=>`<button class="opt">${v}</button>`).join('')}</div>`;const bs=[...$('po').querySelectorAll('.opt')];
   bs.forEach((b,k)=>b.onclick=()=>{const ok=o[k]===x.a;bs.forEach((c,j)=>{c.disabled=true;if(o[j]===x.a)c.classList.add('ok')});if(!ok)b.classList.add('no');
-    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代',cheng:'稱謂',ti:'題辭',so:'社會',gy:'國語',zi:'自然'}[P.g.t]||'詩詞');
+    if(P.pos<P.total&&ok)P.right++;if(!ok)P.q.push(x);P.pos++;note(x.key,ok,{age:'年齡',jie:'借代',cheng:'稱謂',ti:'題辭',pz:'平仄',so:'社會',gy:'國語',zi:'自然'}[P.g.t]||'詩詞');
     $('ex').innerHTML=`<div class="card exp ${ok?'':'no'}" style="margin-top:16px"><h3>${ok?'答對了':'正確答案：'+full(x.a)}</h3>${x.by?`<div>${x.done}</div><div>${x.by}〈${x.title}〉</div>`:x.done!==x.q?`<div>${x.done}</div>`:''}<div>${x.why}。</div>${x.trap?`<div><b>小心：</b>${x.trap}。</div>`:''}<button class="snd" style="margin-top:10px" onclick="clip('${x.id}')">🔊 聽一次</button></div><button class="btn" onclick="pAsk()">${P.pos>=P.q.length?'看結果':'下一題'}</button>`;
     clip(x.id);$('ex').scrollIntoView({behavior:'smooth',block:'nearest'})});
   $('po').scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -460,7 +462,7 @@ function pEnd(){cur=null;const k='poem-'+P.g.id,w=LS(WK,{}),pay=!w[k]||w[k].date
   const rec=LS(RC,[]);rec.push({unit:'review-'+(P.g.t||'poem'),acc:Math.round(P.right/P.total*100),stars:e,date:new Date().toLocaleDateString('zh-TW')});localStorage.setItem(RC,JSON.stringify(rec.slice(-50)));push();syncSoon();
   const no=[...new Set(P.q.slice(P.total))];
   app.innerHTML=`<div class="card done"><div class="note">${TN(P.g.t)}：${P.g.name}</div><div class="big">答對 ${P.right} / ${P.total}</div><p class="note">${!P.q[0].by?'':`${P.g.t?'借代詞':'線索'}找對 ${P.clue} / ${P.total}<br>`}${pay?`得到 ${e} 顆星星`:'這一組今天已經拿過星星了'}</p><button class="btn" onclick="pStart(${P.i})">再練一次</button><button class="btn alt" onclick="go('${P.g.t||'poem'}')">回上一頁</button></div>`+(no.length?`<h2>答錯的 ${no.length} 題</h2><div class="card"><table class="tbl">${no.map(x=>`<tr onclick="clip('${x.id}')"><td class="pv">${pv(x)}</td><td style="min-width:7em">${full(x.a)}<div class="h">${x.why}</div></td></tr>`).join('')}</table></div>`:'');scrollTo(0,0)}
-const M=G4?{today:days,listen,poem:()=>poem('so'),so:()=>poem('so'),gy:()=>poem('gy'),zi:()=>poem('zi')}:{today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),hot,more};
+const M=G4?{today:days,listen,poem:()=>poem('so'),so:()=>poem('so'),gy:()=>poem('gy'),zi:()=>poem('zi')}:{today:days,listen,poem:()=>poem(),age:()=>poem('age'),jie:()=>poem('jie'),cheng:()=>poem('cheng'),ti:()=>poem('ti'),pz:()=>poem('pz'),hot,more};
 function go(m){if(!M[m])m=G4?'so':'today';player.pause();if(m!=='listen'){ear.pause();eb.hidden=true;document.body.classList.remove('eon')}history.replaceState(null,'','#'+m);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===(TOPICS[m]?'poem':m)));M[m]();scrollTo(0,0);syncNow()}   // 切換分頁就備份
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
