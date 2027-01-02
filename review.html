@@ -430,7 +430,7 @@ POEMS.push(...AGES);PGROUPS.push(...AGROUPS);PTRACKS.push(...ATRACKS);   // 年�
 POEMS.push(...JIE);PGROUPS.push(...JGROUPS);PTRACKS.push(...JTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+JTRACKS.indexOf(t)+1}:t));
 POEMS.push(...CWS);PGROUPS.push(...CGROUPS);PTRACKS.push(...CTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+CTRACKS.indexOf(t)+1}:t));
 POEMS.push(...TIS);PGROUPS.push(...TGROUPS);PTRACKS.push(...TTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+TTRACKS.indexOf(t)+1}:t));
-POEMS.push(...PZS);PGROUPS.push(...PZGROUPS);   // 近體詩平仄對仗（第一回）。音檔之後再加
+POEMS.push(...PZS);PGROUPS.push(...PZGROUPS);PTRACKS.push(...PZTRACKS.map(t=>t.next?{...t,next:PTRACKS.length+PZTRACKS.indexOf(t)+1}:t));   // 近體詩平仄對仗（第一回）＋聽力三軌
 if(G4){POEMS.length=PGROUPS.length=PTRACKS.length=0;POEMS.push(...SOS,...GYS,...ZIS);PGROUPS.push(...SGROUPS,...GYGROUPS,...ZIGROUPS);PTRACKS.push(...[...STRACKS,...GYTRACKS,...ZITRACKS].map((t,i)=>t.next?{...t,next:i+1}:t))}
 const TOPICS=G4?{so:'社會',gy:'國語',zi:'自然'}:{poem:'詩詞',age:'年齡代稱',jie:'借代詞',cheng:'稱謂',ti:'題辭',pz:'平仄對仗'},TN=t=>TOPICS[t||'poem'];
 const pv=x=>(x.fig||'')+x.q.split('|').map(c=>c[0]==='*'?c.slice(1).replace(/^([^，。]+)/,'<b>$1</b>'):c).join('');
